@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="แตะให้ได้ถ้านายแน่จริง! Style Game - เกมจับจังหวะแบบ AR ใช้กล้องตรวจจับมือ">
+  <meta name="theme-color" content="#0a0015">
+  <title>แตะให้ได้ถ้านายแน่จริง! - แตะวงกลมให้ทัน</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700;900&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            thai: ['"Noto Sans Thai"', 'sans-serif'],
+            sans: ['Inter', '"Noto Sans Thai"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Canvas Confetti & SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="overflow-hidden select-none touch-none text-white font-sans bg-black">
+
+  <!-- Camera Video (Hidden) -->
+  <video id="camera-video" autoplay playsinline muted class="hidden"></video>
+
+  <!-- ==========================================
+       SCREEN: MAIN MENU
+       ========================================== -->
+  <div id="screen-menu" class="screen active">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 w-full max-w-sm mx-auto">
+      
+      <div class="text-center mb-8">
+        <div class="text-7xl mb-2 drop-shadow-lg" style="filter: drop-shadow(0 0 20px rgba(168,85,247,0.5));">🎯</div>
+        <h1 class="text-3xl font-black tracking-tight"
+            style="background: linear-gradient(135deg, #c084fc, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          แตะให้ได้ถ้านายแน่จริง!
+        </h1>
+        <p class="text-white/50 mt-1 text-sm">แตะวงกลมให้ทัน สะสมคะแนนให้มากที่สุด</p>
+      </div>
+
+      <div class="glass p-5 w-full mb-5">
+        <label class="text-white/50 text-xs font-bold mb-1.5 block">ชื่อผู้เล่น</label>
+        <input id="player-name" type="text" class="glass-input mb-4" placeholder="กรอกชื่อ..." autocomplete="off">
+        
+        <label class="text-white/50 text-xs font-bold mb-2 block">เวลาที่ใช้เล่น</label>
+        <div class="time-options" id="time-selector">
+          <button class="time-btn" data-time="15">15 วิ</button>
+          <button class="time-btn active" data-time="30">30 วิ</button>
+          <button class="time-btn" data-time="60">1 นาที</button>
+          <button class="time-btn" data-time="90">1.5 นาที</button>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn-primary w-full mb-3" disabled>▶ เริ่มเกม</button>
+      <div class="flex gap-2 mb-2">
+        <button id="btn-history" class="btn-secondary flex-1">📋 ประวัติ</button>
+        <button id="btn-settings-hub" class="btn-secondary flex-1">⚙️ ตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: SETTINGS HUB
+       ========================================== -->
+  <div id="screen-settings-hub" class="screen">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 w-full max-w-sm mx-auto">
+      <div class="w-full mb-6 text-center">
+        <h2 class="text-3xl font-black mb-2 text-white/90">ตั้งค่าระบบ</h2>
+        <p class="text-white/50 text-sm">ปรับแต่งเกมตามใจชอบ</p>
+      </div>
+
+      <div class="glass p-5 w-full mb-5 flex flex-col gap-3">
+        <button id="btn-hub-margin" class="btn-secondary w-full text-left flex justify-between items-center">
+          <span>📏 ตั้งค่าขอบจอ</span><span class="text-white/30">›</span>
+        </button>
+        <button id="btn-hub-effect" class="btn-secondary w-full text-left flex justify-between items-center">
+          <span>✨ ตั้งค่าวงเอฟเฟกต์</span><span class="text-white/30">›</span>
+        </button>
+        <button id="btn-hub-hand" class="btn-secondary w-full text-left flex justify-between items-center">
+          <span>🖐️ ตั้งค่าตัวตรวจจับมือ</span><span class="text-white/30">›</span>
+        </button>
+        <button id="btn-hub-camera" class="btn-secondary w-full text-left flex justify-between items-center">
+          <span>📷 ตั้งค่ากล้อง</span><span class="text-white/30">›</span>
+        </button>
+        <button id="btn-hub-test" class="btn-secondary w-full text-left flex justify-between items-center text-pink-300 border-pink-500/30">
+          <span>🛠️ ทดสอบระบบเอฟเฟกต์</span><span class="text-pink-500/50">›</span>
+        </button>
+      </div>
+
+      <button id="btn-back-hub" class="btn-secondary w-full">← กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: SETTINGS
+       ========================================== -->
+  <div id="screen-settings" class="screen">
+    <!-- Preview Box for margins -->
+    <div id="settings-preview-box" class="settings-preview-box">
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30">
+        <span class="text-pink-500 font-bold tracking-widest uppercase">พื้นที่เกิดวงกลม</span>
+      </div>
+    </div>
+    
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 w-full max-w-sm mx-auto">
+      <div class="w-full mb-6">
+        <h2 class="text-3xl font-black mb-2 text-white/90">ตั้งค่าระยะขอบจอ</h2>
+        <p class="text-white/50 text-sm">กันวงกลมเกิดล้นจอหรือไกลเกินไป</p>
+      </div>
+
+      <div class="glass p-5 w-full mb-5 flex flex-col gap-4">
+        <div>
+          <label class="text-white/70 text-xs font-bold mb-1 flex justify-between">
+            <span>ขอบบน (Top Margin)</span>
+            <span id="val-margin-top" class="text-white/50">75px</span>
+          </label>
+          <input type="range" id="margin-top" min="0" max="400" value="75" class="w-full accent-purple-500">
+        </div>
+        <div>
+          <label class="text-white/70 text-xs font-bold mb-1 flex justify-between">
+            <span>ขอบล่าง (Bottom Margin)</span>
+            <span id="val-margin-bottom" class="text-white/50">60px</span>
+          </label>
+          <input type="range" id="margin-bottom" min="0" max="400" value="60" class="w-full accent-cyan-500">
+        </div>
+        <div>
+          <label class="text-white/70 text-xs font-bold mb-1 flex justify-between">
+            <span>ขอบซ้าย/ขวา (Horizontal)</span>
+            <span id="val-margin-horizontal" class="text-white/50">90px</span>
+          </label>
+          <input type="range" id="margin-horizontal" min="0" max="400" value="90" class="w-full accent-pink-500">
+        </div>
+      </div>
+
+      <div class="flex gap-2 w-full">
+        <button id="btn-margin-reset" class="btn-secondary flex-1" style="background: rgba(255,255,255,0.1);">รีเซ็ตคืนค่า</button>
+        <button id="btn-save-settings" class="btn-primary flex-1">บันทึก & กลับ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: EFFECT SETTINGS
+       ========================================== -->
+  <div id="screen-settings-effect" class="screen overflow-y-auto pb-10 touch-pan-y">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
+      <div class="w-full mb-4 text-center">
+        <h2 class="text-2xl font-black mb-1 text-white/90">ตั้งค่าวงเอฟเฟกต์</h2>
+        <p class="text-white/50 text-xs">เปิด/ปิด และปรับเรทการเกิด</p>
+      </div>
+
+      <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
+        <!-- Freeze -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img src="icon/ice.png" alt="Ice" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(6,182,212,0.6)]">
+            <div>
+              <div class="text-sm font-bold text-white/80">แช่แข็ง (Freeze)</div>
+              <div class="text-[10px] text-white/40">หยุดเวลา 5 วิ</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-rate-ice" class="glass-input w-16 px-1 py-1 text-center text-xs" min="0" max="100" value="40" title="โอกาสเกิด (%)">
+            <label class="toggle-switch">
+              <input type="checkbox" id="eff-toggle-ice" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <!-- Time -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img src="icon/time.png" alt="Time" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]">
+            <div>
+              <div class="text-sm font-bold text-white/80">เพิ่มเวลา (+5s)</div>
+              <div class="text-[10px] text-white/40">บวกเวลาให้ 5 วิ</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-rate-clock" class="glass-input w-16 px-1 py-1 text-center text-xs" min="0" max="100" value="40" title="โอกาสเกิด (%)">
+            <label class="toggle-switch">
+              <input type="checkbox" id="eff-toggle-clock" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <!-- Minigame 67 -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img src="icon/67.png" alt="67" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]">
+            <div>
+              <div class="text-sm font-bold text-white/80">มินิเกม 67</div>
+              <div class="text-[10px] text-white/40">เกิดครั้งเดียวต่อเกม</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-rate-mini" class="glass-input w-16 px-1 py-1 text-center text-xs" min="0" max="100" value="20" title="โอกาสเกิด (%)">
+            <label class="toggle-switch">
+              <input type="checkbox" id="eff-toggle-mini" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <!-- Math Minigame -->
+        <div class="flex items-center justify-between mt-2">
+          <div class="flex items-center gap-3">
+            <img src="icon/calculator.png" alt="Math" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(234,179,8,0.6)]">
+            <div>
+              <div class="text-sm font-bold text-white/80">มินิเกมคณิตศาสตร์</div>
+              <div class="text-[10px] text-white/40">เกิดครั้งเดียวต่อเกม</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-rate-math" class="glass-input w-16 px-1 py-1 text-center text-xs" min="0" max="100" value="20" title="โอกาสเกิด (%)">
+            <label class="toggle-switch">
+              <input type="checkbox" id="eff-toggle-math" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <!-- Copyright Minigame -->
+        <div class="flex items-center justify-between mt-2">
+          <div class="flex items-center gap-3">
+            <img src="icon/CC/CC.png" alt="Copyright" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(248,113,113,0.6)]">
+            <div>
+              <div class="text-sm font-bold text-white/80">มินิเกมลิขสิทธิ์</div>
+              <div class="text-[10px] text-white/40">เกิดครั้งเดียวต่อเกม</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-rate-copy" class="glass-input w-16 px-1 py-1 text-center text-xs" min="0" max="100" value="20" title="โอกาสเกิด (%)">
+            <label class="toggle-switch">
+              <input type="checkbox" id="eff-toggle-copy">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <!-- Flowchart Minigame -->
+        <div class="flex items-center justify-between mt-2">
+          <div class="flex items-center gap-3">
+            <img src="icon/flowchart.png" alt="Flowchart" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]">
+            <div>
+              <div class="text-sm font-bold text-white/80">มินิเกมผังงาน</div>
+              <div class="text-[10px] text-white/40">เกิดครั้งเดียวต่อเกม</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-rate-flow" class="glass-input w-16 px-1 py-1 text-center text-xs" min="0" max="100" value="20" title="โอกาสเกิด (%)">
+            <label class="toggle-switch">
+              <input type="checkbox" id="eff-toggle-flow" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Math Minigame Settings Panel -->
+      <div id="math-settings-panel" class="glass p-4 w-full mb-4 flex flex-col gap-4 transition-all duration-300">
+        <h3 class="text-xs font-bold text-yellow-400 mb-1">ตั้งค่ามินิเกมคณิตศาสตร์</h3>
+        <div>
+          <label class="text-white/70 text-xs font-bold mb-1 block">ตัวเลือกจำนวนข้อ (3 วง)</label>
+          <div class="flex gap-2">
+            <input type="number" id="math-qcount-1" class="glass-input w-full px-2 py-1 text-sm text-center font-bold" value="3">
+            <input type="number" id="math-qcount-2" class="glass-input w-full px-2 py-1 text-sm text-center font-bold" value="5">
+            <input type="number" id="math-qcount-3" class="glass-input w-full px-2 py-1 text-sm text-center font-bold" value="10">
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">คะแนนต่อข้อ</label>
+            <input type="number" id="math-score" class="glass-input w-full px-2 py-1 text-sm font-bold" value="5">
+          </div>
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">เวลา/ข้อ (วิ)</label>
+            <input type="number" id="math-time" class="glass-input w-full px-2 py-1 text-sm font-bold" value="10">
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">ตัวเลขสูงสุด (หลัก)</label>
+            <input type="number" id="math-digits" class="glass-input w-full px-2 py-1 text-sm font-bold" value="2">
+          </div>
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">จำนวนตัวเลขคำนวณ</label>
+            <input type="number" id="math-operands" class="glass-input w-full px-2 py-1 text-sm font-bold" value="2">
+          </div>
+        </div>
+        <div>
+          <label class="text-white/70 text-xs font-bold mb-1 block">เครื่องหมายที่ใช้สุ่ม</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="flex items-center gap-2 text-white/80 text-xs cursor-pointer"><input type="checkbox" id="math-op-add" checked class="accent-yellow-400 w-4 h-4 rounded"> บวก (+)</label>
+            <label class="flex items-center gap-2 text-white/80 text-xs cursor-pointer"><input type="checkbox" id="math-op-sub" checked class="accent-yellow-400 w-4 h-4 rounded"> ลบ (-)</label>
+            <label class="flex items-center gap-2 text-white/80 text-xs cursor-pointer"><input type="checkbox" id="math-op-mul" class="accent-yellow-400 w-4 h-4 rounded"> คูณ (x)</label>
+            <label class="flex items-center gap-2 text-white/80 text-xs cursor-pointer"><input type="checkbox" id="math-op-div" class="accent-yellow-400 w-4 h-4 rounded"> หาร (÷)</label>
+            <label class="flex items-center gap-2 text-white/80 text-xs cursor-pointer"><input type="checkbox" id="math-op-pow" class="accent-yellow-400 w-4 h-4 rounded"> ยกกำลัง (^)</label>
+            <label class="flex items-center gap-2 text-white/80 text-xs cursor-pointer"><input type="checkbox" id="math-op-sqrt" class="accent-yellow-400 w-4 h-4 rounded"> รูท (√)</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright Minigame Settings Panel -->
+      <div id="copy-settings-panel" class="glass p-4 w-full mb-4 flex flex-col gap-4 transition-all duration-300">
+        <h3 class="text-xs font-bold text-red-400 mb-1">ตั้งค่ามินิเกมลิขสิทธิ์</h3>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">คะแนนต่อข้อ</label>
+            <input type="number" id="copy-score" class="glass-input w-full px-2 py-1 text-sm font-bold" value="5">
+          </div>
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">เวลา/ข้อ (วิ)</label>
+            <input type="number" id="copy-time" class="glass-input w-full px-2 py-1 text-sm font-bold" value="10">
+          </div>
+        </div>
+      </div>
+
+      <!-- Flowchart Minigame Settings Panel -->
+      <div id="flow-settings-panel" class="glass p-4 w-full mb-4 flex flex-col gap-4 transition-all duration-300">
+        <h3 class="text-xs font-bold text-green-400 mb-1">ตั้งค่ามินิเกมผังงาน (Flowchart)</h3>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">คะแนนต่อบล็อค</label>
+            <input type="number" id="flow-score" class="glass-input w-full px-2 py-1 text-sm font-bold" value="5" min="1" max="50">
+          </div>
+          <div class="flex-1">
+            <label class="text-white/70 text-xs font-bold mb-1 block">จำนวนข้อ (1-6)</label>
+            <input type="number" id="flow-qcount" class="glass-input w-full px-2 py-1 text-sm font-bold" value="4" min="1" max="6">
+          </div>
+        </div>
+      </div>
+
+      <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
+        <h3 class="text-xs font-bold text-pink-400 mb-1">ตั้งคาวงกลมปกติ</h3>
+        <div class="flex gap-2 mb-2">
+          <div class="flex-1">
+            <label class="text-white/50 text-xs font-bold mb-1 block">คะแนนวงบวก (+)</label>
+            <input type="number" id="eff-score-pos" class="glass-input w-full px-2 py-2 text-base font-bold" value="3">
+          </div>
+          <div class="flex-1">
+            <label class="text-white/50 text-xs font-bold mb-1 block">หักคะแนนวงลบ (-)</label>
+            <input type="number" id="eff-score-neg" class="glass-input w-full px-2 py-2 text-base font-bold" value="2">
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="text-white/50 text-xs font-bold mb-1 block">เริ่มสุ่มหักคะแนนเมื่อคะแนนเกิน 60 (-)</label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-score-neg-min" class="glass-input w-full px-2 py-2 text-base text-center font-bold" value="1">
+            <span class="text-white/30 text-sm font-bold">ถึง</span>
+            <input type="number" id="eff-score-neg-max" class="glass-input w-full px-2 py-2 text-base text-center font-bold" value="5">
+          </div>
+        </div>
+        <div>
+          <label class="text-white/70 text-xs font-bold mb-1 flex justify-between">
+            <span>ความเร็ววงกลม (Speed)</span>
+            <span id="val-eff-speed" class="text-white/50 text-base">1.0x</span>
+          </label>
+          <input type="range" id="eff-speed" min="0.1" max="3" step="0.1" value="1" class="w-full accent-pink-500 py-2">
+        </div>
+      </div>
+
+      <div class="flex gap-2 w-full">
+        <button id="btn-eff-reset" class="btn-secondary flex-1" style="background: rgba(255,255,255,0.1);">รีเซ็ตคืนค่า</button>
+        <button id="btn-back-effect" class="btn-secondary flex-1">บันทึก & กลับ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: HAND TRACKER SETTINGS
+       ========================================== -->
+  <div id="screen-settings-hand" class="screen overflow-y-auto pb-10 touch-pan-y">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
+      <div class="w-full mb-4 text-center">
+        <h2 class="text-2xl font-black mb-1 text-white/90">ตั้งค่าตัวตรวจจับมือ</h2>
+        <p class="text-white/50 text-xs">ปรับแต่งการแสดงผลเส้นและความไว</p>
+      </div>
+
+      <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-sm font-bold text-white/80">แสดงเส้นโครงกระดูก (Skeleton)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-lines" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความโปร่งใสเส้น (Opacity)</span>
+            <span id="val-hand-opacity" class="text-white/50">80%</span>
+          </label>
+          <input type="range" id="hand-opacity" min="0" max="100" value="80" class="w-full accent-purple-500">
+        </div>
+        <div class="flex items-center justify-between mt-2">
+          <div class="text-sm font-bold text-white/80">แสดงวงกลมที่นิ้ว (Cursor)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-cursors" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="mt-2">
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ขนาดวงกลมที่นิ้ว (Cursor Size)</span>
+            <span id="val-hand-size" class="text-white/50">100px</span>
+          </label>
+          <input type="range" id="hand-size" min="40" max="200" value="100" class="w-full accent-green-500">
+        </div>
+      </div>
+
+      <div class="glass p-4 w-full mb-4">
+        <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+          <span>ความไว/ความสมูท (Sensitivity)</span>
+          <span id="val-hand-sens" class="text-white/50">75%</span>
+        </label>
+        <input type="range" id="hand-sens" min="10" max="100" value="75" class="w-full accent-cyan-500">
+        <p class="text-[10px] text-white/40 mt-1 leading-tight">ค่าน้อย = สมูทมากแต่หน่วง<br>ค่ามาก = ตามมือไวแต่อาจจะสั่น</p>
+      </div>
+
+      <button id="btn-back-hand" class="btn-secondary w-full">บันทึก & กลับ</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: CAMERA SETTINGS
+       ========================================== -->
+  <div id="screen-settings-camera" class="screen overflow-y-auto pb-10 touch-pan-y">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
+      <div class="w-full mb-4 text-center">
+        <h2 class="text-2xl font-black mb-1 text-white/90">ตั้งค่ากล้อง</h2>
+        <p class="text-white/50 text-xs">เลือกกล้องและปรับมุมมอง</p>
+      </div>
+
+      <!-- Preview Canvas -->
+      <div class="glass w-full relative mb-4 rounded-xl overflow-hidden flex items-center justify-center bg-black/50 border border-white/10" style="flex-shrink: 0;">
+        <canvas id="camera-preview-canvas" class="w-full h-full object-cover"></canvas>
+        <span id="camera-loading" class="absolute text-white/50 text-xs font-bold animate-pulse">กำลังโหลดกล้อง...</span>
+      </div>
+
+      <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
+        <div>
+          <label class="text-white/50 text-[10px] font-bold mb-1 block">เลือกกล้อง (Camera)</label>
+          <select id="camera-select" class="glass-input w-full text-sm py-2 text-black font-bold bg-white/90">
+            <option value="" class="text-black">กำลังค้นหากล้อง...</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความสว่าง (Brightness)</span>
+            <span id="val-cam-bright" class="text-white/50">100%</span>
+          </label>
+          <input type="range" id="cam-bright" min="20" max="200" value="100" class="w-full accent-yellow-500">
+        </div>
+      </div>
+
+      <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
+        <h3 class="text-xs font-bold text-cyan-400 mb-1">ปรับตำแหน่งภาพ (Transform)</h3>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ซูม (Zoom)</span>
+            <span id="val-cam-zoom" class="text-white/50">1.0x</span>
+          </label>
+          <input type="range" id="cam-zoom" min="0.5" max="3" step="0.05" value="1" class="w-full accent-pink-500">
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>แพน ซ้าย/ขวา (Pan X)</span>
+            <span id="val-cam-panx" class="text-white/50">0px</span>
+          </label>
+          <input type="range" id="cam-panx" min="-500" max="500" value="0" class="w-full accent-purple-500">
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>แพน ขึ้น/ลง (Pan Y)</span>
+            <span id="val-cam-pany" class="text-white/50">0px</span>
+          </label>
+          <input type="range" id="cam-pany" min="-500" max="500" value="0" class="w-full accent-cyan-500">
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>เอียง (Rotation)</span>
+            <span id="val-cam-rot" class="text-white/50">0°</span>
+          </label>
+          <input type="range" id="cam-rot" min="-180" max="180" value="0" class="w-full accent-green-500">
+        </div>
+        <button id="btn-cam-reset" class="btn-secondary w-full text-xs py-1.5 mt-1 border-white/10">รีเซ็ตมุมมอง</button>
+      </div>
+
+      <button id="btn-back-camera" class="btn-secondary w-full">บันทึก & กลับ</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: TEST SYSTEM
+       ========================================== -->
+  <div id="screen-test" class="screen overflow-y-auto pb-10 touch-pan-y">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
+      <div class="w-full mb-6 text-center">
+        <h2 class="text-3xl font-black mb-2 text-white/90">ทดสอบเอฟเฟกต์</h2>
+        <p class="text-white/50 text-sm">ดูตัวอย่างการแสดงผลบนหน้าจอ</p>
+      </div>
+
+      <div class="glass p-5 w-full mb-5 flex flex-col gap-3">
+        <button id="test-eff-freeze" class="btn-secondary w-full text-blue-300 border-blue-500/30">❄️ แช่แข็ง (Freeze)</button>
+        <button id="test-eff-time" class="btn-secondary w-full text-green-300 border-green-500/30">⏰ เพิ่มเวลา (+5s)</button>
+        <button id="test-eff-gold" class="btn-secondary w-full text-yellow-300 border-yellow-500/30">🔥 Combo 5 (ทอง)</button>
+        <button id="test-eff-rainbow" class="btn-secondary w-full text-purple-300 border-purple-500/30">🌈 Combo 10 (รุ้ง)</button>
+        <button id="test-eff-warning" class="btn-secondary w-full text-red-300 border-red-500/30">⚠️ เวลาใกล้หมด</button>
+        <button id="test-eff-mini" class="btn-primary w-full">🎮 มินิเกม 67</button>
+        <button id="test-eff-math" class="btn-primary w-full mt-2" style="background: linear-gradient(135deg, #ca8a04 0%, #a16207 100%); border-color: #facc15;">🧮 มินิเกมคณิตศาสตร์</button>
+        <button id="test-eff-copy" class="btn-primary w-full mt-2" style="background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%); border-color: #f87171;">©️ มินิเกมลิขสิทธิ์</button>
+        <button id="test-eff-flow" class="btn-primary w-full mt-2" style="background: linear-gradient(135deg, #16a34a 0%, #14532d 100%); border-color: #4ade80;">📊 มินิเกมผังงาน</button>
+      </div>
+
+      <button id="btn-back-test" class="btn-secondary w-full">← กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: CALIBRATION
+       ========================================== -->
+  <div id="screen-calibration" class="screen">
+    <canvas id="calibration-canvas" class="camera-bg"></canvas>
+    <div class="camera-overlay"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
+      
+      <div class="glass p-6 text-center max-w-sm mb-10">
+        <h2 class="text-xl font-bold mb-2">🖐️ เตรียมตัวให้พร้อม</h2>
+        <p class="text-white/60 text-sm">ยกมือทั้งสองข้างให้เห็นในกล้อง<br>เกมจะเริ่มใน...</p>
+      </div>
+
+      <div class="calib-countdown" id="calib-countdown">5</div>
+
+      <button id="btn-cancel-calibration" class="mt-12 text-white/40 text-sm hover:text-white/80">← กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: GAME
+       ========================================== -->
+  <div id="screen-game" class="screen">
+    <canvas id="game-camera-canvas" class="camera-bg"></canvas>
+    <div class="camera-overlay"></div>
+    <canvas id="hand-overlay-canvas" class="fixed inset-0 z-[2] pointer-events-none w-full h-full"></canvas>
+
+    <div id="game-overlay" class="fixed inset-0 z-10 pointer-events-none">
+      
+      <!-- HUD -->
+      <div class="absolute top-0 left-0 w-full p-4 flex justify-between items-start pointer-events-none">
+        <div class="glass px-4 py-2 flex flex-col items-center" style="position:relative;">
+          <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">Time</span>
+          <div id="game-timer" class="game-timer">30</div>
+          <div id="frozen-badge" class="frozen-badge">❄️ FROZEN</div>
+        </div>
+        
+        <div class="glass px-5 py-2 flex flex-col items-end">
+          <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">Score</span>
+          <div id="game-score" class="game-score-display">0</div>
+        </div>
+      </div>
+
+      <!-- OSU Circles Container -->
+      <div id="osu-playfield" class="absolute inset-0 pointer-events-none z-[5]">
+        <!-- Circles injected via JS -->
+      </div>
+    </div>
+
+    <!-- Exit Test Game Button -->
+    <button id="btn-exit-test-game" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-[100] bg-red-600/90 text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-red-500/50 hidden border border-red-400 backdrop-blur-sm transition-transform hover:scale-105 pointer-events-auto">
+      🚪 ออกจากการทดสอบ
+    </button>    <!-- Timer Warning Overlay -->
+    <div id="timer-warning-overlay" class="timer-warning-overlay">
+      <div class="warning-vignette"></div>
+    </div>
+
+    <!-- Combo Gold Overlay -->
+    <div id="combo-gold-overlay" class="combo-gold-overlay"></div>
+
+    <!-- Combo Rainbow Overlay -->
+    <div id="combo-rainbow-overlay" class="combo-rainbow-overlay"></div>
+
+    <!-- Status Border Overlay -->
+    <div id="status-border-overlay" class="status-border-overlay"></div>
+
+    <!-- Combo Badge -->
+    <div id="combo-badge" class="combo-badge">
+      <div class="combo-badge-inner" id="combo-badge-text"></div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       MINIGAME 67 OVERLAY
+       ========================================== -->
+  <!-- Intro Phase -->
+  <div id="minigame-intro-overlay" class="minigame-overlay">
+    <div class="minigame-67-big" id="minigame-67-big">67</div>
+    <div class="minigame-rules">
+      <h3>🎮 มินิเกม 67</h3>
+      <p>ให้ผู้เล่นทำท่า 67 ให้มากที่สุด<br>10 ครั้ง = 1 คะแนน</p>
+      <p style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.4)">ยกมือซ้ายและขวาสลับกันขึ้นลง</p>
+    </div>
+    <div class="minigame-countdown-text" id="minigame-intro-countdown">10</div>
+  </div>
+
+  <!-- Play Phase -->
+  <div id="minigame-play-hud" class="minigame-play-hud">
+    <div class="mg-timer">
+      <div class="glass px-4 py-2 flex flex-col items-center">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">Mini Time</span>
+        <div id="minigame-timer" class="game-timer" style="font-size:36px;">20</div>
+      </div>
+    </div>
+    <div class="mg-score-area">
+      <div class="glass px-5 py-2 flex flex-col items-end">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">67 Score</span>
+        <div id="minigame-score" class="game-score-display" style="font-size:24px;">0</div>
+      </div>
+    </div>
+    <div class="minigame-counter-big" id="minigame-counter">0</div>
+    <div class="minigame-score-label" id="minigame-score-label">+0 คะแนน</div>
+    <div class="minigame-instruction">ยกมือสลับขึ้น-ลง !</div>
+    <div class="minigame-hand-indicator" id="minigame-hands">
+      <span id="mg-hand-left">🤚</span>
+      <span id="mg-hand-right">🤚</span>
+    </div>
+  </div>
+
+  <!-- Minigame Timer Warning -->
+  <div id="minigame-warning-overlay" class="timer-warning-overlay" style="z-index:52;"></div>
+
+  <!-- ==========================================
+       MATH MINIGAME OVERLAYS
+       ========================================== -->
+  <!-- Math Intro Phase -->
+  <div id="math-intro-overlay" class="minigame-overlay">
+    <div class="minigame-rules">
+      <h3>🧮 มินิเกมคณิตศาสตร์</h3>
+      <p id="math-intro-desc">ตอบถูก 1 ข้อ = 5 คะแนน<br>คะแนนจะลดลงตามเวลา<br>โดยอ่านโจทย์ด้านบนหน้าจอ<br>และเลือกวงคำตอบที่ถูกต้องเพียง 1 วงเท่านั้น</p>
+    </div>
+    <div class="minigame-countdown-text" id="math-intro-countdown">5</div>
+  </div>
+
+  <!-- Math Play Phase HUD -->
+  <div id="math-play-hud" class="minigame-play-hud">
+    <div class="mg-timer">
+      <div class="glass px-4 py-2 flex flex-col items-center w-[120px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider" id="math-question-count">ข้อ 1 / 3</span>
+        <div id="math-timer-text" class="game-timer" style="font-size:24px;">10.0</div>
+      </div>
+    </div>
+    
+    <!-- Time bar wrapper -->
+    <div class="absolute top-24 left-1/2 transform -translate-x-1/2 w-3/4 max-w-md pointer-events-none">
+      <div class="flex justify-between w-full px-2 mb-1 text-xs font-bold" id="math-score-markers">
+        <!-- Markers inserted via JS -->
+      </div>
+      <div class="w-full h-4 bg-black/50 rounded-full overflow-hidden border border-white/20">
+        <div id="math-timer-bar" class="h-full bg-yellow-400 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <!-- Equation display -->
+    <div class="absolute top-1/3 left-1/2 transform -translate-x-1/2 pointer-events-none w-full px-4 text-center transition-all duration-500" id="math-equation-container">
+      <div class="glass-strong py-4 px-8 inline-block shadow-[0_0_30px_rgba(234,179,8,0.4)] border border-yellow-400/50">
+        <span id="math-equation-text" class="text-5xl font-black text-white drop-shadow-md">123 + 456 = ?</span>
+      </div>
+    </div>
+
+    <div class="mg-score-area">
+      <div class="glass px-5 py-2 flex flex-col items-end w-[120px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">Math Score</span>
+        <div id="math-score-display" class="game-score-display" style="font-size:24px;">0</div>
+      </div>
+    </div>
+    
+    <!-- Floating score labels -->
+    <div class="minigame-score-label text-yellow-400 opacity-0 transition-opacity duration-300 pointer-events-none" id="math-score-label">+0 คะแนน</div>
+  </div>
+
+  <!-- ==========================================
+       COPYRIGHT MINIGAME OVERLAYS
+       ========================================== -->
+  <!-- Copyright Intro Phase -->
+  <div id="copy-intro-overlay" class="minigame-overlay">
+    <div class="minigame-rules" style="max-width: 95%; width: 650px; padding: 30px;">
+      <h3 style="color:#f87171; font-size: 24px;">©️ มินิเกมลิขสิทธิ์</h3>
+      <p style="font-size: 16px; margin-top: 10px;" id="copy-intro-text1">มินิเกมลิขสิทธิ์ ตอบถูกข้อละ 5 คะแนน คะแนนจะลดลงตามเวลา โดยอ่านโจทย์ด้านบนหน้าจอ และเลือกคำตอบที่ถูกต้องเพียง 1 วงเท่านั้น</p>
+      
+      <div id="copy-intro-page2" style="display:none; width: 100%;">
+        <div class="copy-intro-grid">
+          <div class="copy-intro-item">
+            <div class="bg-white rounded-full p-1 flex items-center justify-center shrink-0" style="width:54px; height:54px;">
+              <img src="icon/CC/BY.png" alt="BY" style="width:100%; height:100%; object-fit:contain;">
+            </div>
+            <div class="desc"><span class="title">BY (Attribution)</span><br>ต้องให้เครดิตแก่เจ้าของผลงานเสมอ</div>
+          </div>
+          <div class="copy-intro-item">
+            <div class="bg-white rounded-full p-1 flex items-center justify-center shrink-0" style="width:54px; height:54px;">
+              <img src="icon/CC/SA.png" alt="SA" style="width:100%; height:100%; object-fit:contain;">
+            </div>
+            <div class="desc"><span class="title">SA (Share Alike)</span><br>ดัดแปลงแล้ว ต้องเผยแพร่ต่อภายใต้สัญญาเดียวกัน</div>
+          </div>
+          <div class="copy-intro-item">
+            <div class="bg-white rounded-full p-1 flex items-center justify-center shrink-0" style="width:54px; height:54px;">
+              <img src="icon/CC/NC.png" alt="NC" style="width:100%; height:100%; object-fit:contain;">
+            </div>
+            <div class="desc"><span class="title">NC (Non-Commercial)</span><br>ห้ามใช้ในเชิงพาณิชย์</div>
+          </div>
+          <div class="copy-intro-item">
+            <div class="bg-white rounded-full p-1 flex items-center justify-center shrink-0" style="width:54px; height:54px;">
+              <img src="icon/CC/ND.png" alt="ND" style="width:100%; height:100%; object-fit:contain;">
+            </div>
+            <div class="desc"><span class="title">ND (No Derivatives)</span><br>ห้ามแก้ไข ดัดแปลง หรือสร้างงานใหม่</div>
+          </div>
+          <div class="copy-intro-item">
+            <div class="bg-white rounded-full p-1 flex items-center justify-center shrink-0" style="width:54px; height:54px;">
+              <img src="icon/CC/ZERO.png" alt="CC0" style="width:100%; height:100%; object-fit:contain;">
+            </div>
+            <div class="desc"><span class="title">CC0 (Public Domain)</span><br>สาธารณสมบัติ นำไปใช้ได้ไม่มีเงื่อนไข</div>
+          </div>
+        </div>
+        <p style="font-size: 12px; margin-top: 15px; color:#fb923c;">หากต้องการเล่น ให้เอามือวางที่วงข้าม 5 วินาที</p>
+      </div>
+    </div>
+    <div class="minigame-countdown-text" id="copy-intro-countdown">5</div>
+    
+    <!-- Skip Circle Area -->
+    <div id="copy-skip-container" class="absolute inset-0 pointer-events-none z-50" style="display:none;">
+      <!-- Circles injected by JS -->
+    </div>
+  </div>
+
+  <!-- Copyright Play Phase HUD -->
+  <div id="copy-play-hud" class="minigame-play-hud">
+    <div class="mg-timer">
+      <div class="glass px-4 py-2 flex flex-col items-center w-[120px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider" id="copy-question-count">ข้อ 1 / 6</span>
+        <div id="copy-timer-text" class="game-timer" style="font-size:24px; color:#f87171;">10.0</div>
+      </div>
+    </div>
+    
+    <!-- Time bar wrapper -->
+    <div class="absolute top-24 left-1/2 transform -translate-x-1/2 w-3/4 max-w-md pointer-events-none">
+      <div class="flex justify-between w-full px-2 mb-1 text-xs font-bold" id="copy-score-markers">
+        <!-- Markers inserted via JS -->
+      </div>
+      <div class="w-full h-4 bg-black/50 rounded-full overflow-hidden border border-white/20">
+        <div id="copy-timer-bar" class="h-full bg-red-400 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <!-- Question display -->
+    <div class="absolute top-1/4 left-1/2 transform -translate-x-1/2 pointer-events-none w-full px-4 text-center transition-all duration-500" id="copy-question-container">
+      <div class="glass-strong py-4 px-6 inline-block shadow-[0_0_30px_rgba(248,113,113,0.4)] border border-red-400/50 rounded-2xl max-w-[90%]">
+        <span id="copy-question-text" class="text-2xl md:text-3xl font-bold text-white drop-shadow-md">โจทย์ลิขสิทธิ์</span>
+      </div>
+    </div>
+
+    <div class="mg-score-area">
+      <div class="glass px-5 py-2 flex flex-col items-end w-[120px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">CC Score</span>
+        <div id="copy-score-display" class="game-score-display" style="font-size:24px; background: linear-gradient(135deg, #fca5a5, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">0</div>
+      </div>
+    </div>
+    
+    <!-- Floating score labels -->
+    <div class="minigame-score-label text-red-400 opacity-0 transition-opacity duration-300 pointer-events-none" id="copy-score-label">+0 คะแนน</div>
+  </div>
+
+  <!-- ==========================================
+       FLOWCHART MINIGAME OVERLAYS
+       ========================================== -->
+  <!-- Flowchart Intro Phase - Symbol Explanation -->
+  <div id="flow-intro-overlay" class="minigame-overlay">
+    <div class="minigame-rules" style="max-width:95%; width:900px; padding:40px; overflow-y:auto; max-height:90vh; border-radius:24px;">
+      <h3 style="color:#4ade80; font-size:32px; font-weight:900;">📊 มินิเกมผังงาน (Flowchart)</h3>
+      <p style="font-size:18px; color:rgba(255,255,255,0.7); margin-top:8px; margin-bottom:24px;">เรียนรู้สัญลักษณ์ผังงานมาตรฐานสากล</p>
+
+      <div id="flow-symbol-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:20px; text-align:left;">
+        <!-- Terminal -->
+        <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; display:flex; align-items:center; gap:20px; border:1px solid rgba(255,255,255,0.1);">
+          <div class="fc-terminal" style="flex-shrink:0;">เริ่ม</div>
+          <div>
+            <div style="font-weight:bold; color:#fca5a5; font-size:18px;">Terminal (เริ่มต้น/สิ้นสุด)</div>
+            <div style="font-size:14px; color:rgba(255,255,255,0.6); margin-top:4px;">รูปแคปซูลขอบมน ใช้เปิดและปิดผังงาน</div>
+          </div>
+        </div>
+        <!-- Process -->
+        <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; display:flex; align-items:center; gap:20px; border:1px solid rgba(255,255,255,0.1);">
+          <div class="fc-process" style="flex-shrink:0;">คำนวณ</div>
+          <div>
+            <div style="font-weight:bold; color:#93c5fd; font-size:18px;">Process (กระบวนการ)</div>
+            <div style="font-size:14px; color:rgba(255,255,255,0.6); margin-top:4px;">สี่เหลี่ยมผืนผ้า แสดงการทำงาน/คำสั่ง</div>
+          </div>
+        </div>
+        <!-- Decision -->
+        <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; display:flex; align-items:center; gap:20px; border:1px solid rgba(255,255,255,0.1);">
+          <div class="fc-decision-wrap" style="transform: scale(0.85); transform-origin: center;"><div class="fc-decision"><span>เงื่อนไข</span></div></div>
+          <div>
+            <div style="font-weight:bold; color:#fde68a; font-size:18px;">Decision (การตัดสินใจ)</div>
+            <div style="font-size:14px; color:rgba(255,255,255,0.6); margin-top:4px;">รูปสี่เหลี่ยมขนมเปียกปูน (Diamond) ใช้ถามเงื่อนไข ใช่/ไม่ใช่</div>
+          </div>
+        </div>
+        <!-- Input/Output -->
+        <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; display:flex; align-items:center; gap:20px; border:1px solid rgba(255,255,255,0.1);">
+          <div class="fc-io" style="flex-shrink:0; transform: scale(0.9) skew(-15deg); transform-origin: left center;"><span>รับข้อมูล</span></div>
+          <div>
+            <div style="font-weight:bold; color:#86efac; font-size:18px;">Input/Output (รับ/แสดงผล)</div>
+            <div style="font-size:14px; color:rgba(255,255,255,0.6); margin-top:4px;">สี่เหลี่ยมด้านขนาน (เอียง) รับข้อมูลเข้าหรือแสดงผลออก</div>
+          </div>
+        </div>
+        <!-- Connector -->
+        <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; display:flex; align-items:center; gap:20px; border:1px solid rgba(255,255,255,0.1);">
+          <div class="fc-connector" style="flex-shrink:0;">A</div>
+          <div>
+            <div style="font-weight:bold; color:#c4b5fd; font-size:18px;">Connector (จุดเชื่อมต่อ)</div>
+            <div style="font-size:14px; color:rgba(255,255,255,0.6); margin-top:4px;">วงกลม ใช้เชื่อมผังงานในหน้าเดียวกัน</div>
+          </div>
+        </div>
+        <!-- Flowline -->
+        <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; display:flex; align-items:center; gap:20px; border:1px solid rgba(255,255,255,0.1);">
+          <div style="flex-shrink:0; font-size:40px; font-weight:bold; color:#fdba74;">→</div>
+          <div>
+            <div style="font-weight:bold; color:#fdba74; font-size:18px;">Flowline (เส้นลูกศร)</div>
+            <div style="font-size:14px; color:rgba(255,255,255,0.6); margin-top:4px;">ลูกศรแสดงทิศทางการไหลของกระบวนการ</div>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:16px; margin-top:24px; color:#fb923c; font-weight:bold; background:rgba(251,146,60,0.1); padding:12px; border-radius:12px;">👉 หากต้องการเล่น ให้เอามือวางที่วงข้าม 3 วินาที (ขวาล่าง)</p>
+    </div>
+    <div class="minigame-countdown-text" id="flow-intro-countdown" style="display:none;">3</div>
+    <!-- Skip Circle Area -->
+    <div id="flow-skip-container" class="absolute inset-0 pointer-events-none z-50" style="display:none;"></div>
+  </div>
+
+  <!-- Flowchart Rules Phase -->
+  <div id="flow-rules-overlay" class="minigame-overlay">
+    <div class="minigame-rules" style="text-align:center; padding:40px 30px;">
+      <h3 style="color:#4ade80; font-size:26px; margin-bottom:16px;">📋 กฎของเกม</h3>
+      <p style="font-size:20px; color:white; line-height:1.6; font-weight:600;">
+        หยิบการทำงานไปวางให้ถูกต้อง<br>
+        ตามลำดับการทำงาน<br>
+        <span style="color:#4ade80;">ถ้าถูกต้องได้จุดละ <span id="flow-rules-score">5</span> คะแนน</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Flowchart Tutorial Phase -->
+  <div id="flow-tutorial-overlay" class="minigame-overlay" style="background: rgba(0,0,0,0.2);">
+    <div style="position:relative; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;">
+      <!-- Tutorial instruction box -->
+      <div class="glass-strong" style="padding:20px 32px; border-radius:16px; text-align:center; border:2px solid rgba(74,222,128,0.4); max-width:500px;">
+        <p id="flow-tutorial-text" style="font-size:18px; font-weight:700; color:white; line-height:1.7;">วิธีการเล่น<br><span style="font-size:15px; color:rgba(255,255,255,0.7); font-weight:400;">ใช้ 2 นิ้ว (โป้งและชี้) หยิบที่บล็อคคำสั่ง<br>แล้วมาวางที่ ช่องคำตอบ</span></p>
+      </div>
+      <!-- Drop zone -->
+      <div id="flow-tutorial-dropzone" style="width:200px; height:70px; border:3px dashed rgba(74,222,128,0.6); border-radius:12px; display:flex; align-items:center; justify-content:center; position:relative;">
+        <span style="color:rgba(255,255,255,0.4); font-size:14px; font-weight:600;">หยิบวางจุดนี้</span>
+      </div>
+      <!-- Demo block to grab -->
+      <div id="flow-tutorial-block" class="fc-process" style="cursor:grab; font-size:16px; padding:12px 24px; position:absolute; box-shadow:0 8px 32px rgba(0,0,0,0.4); transition:transform 0.2s, box-shadow 0.2s;">
+        พร้อมแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- Flowchart Countdown Before Game -->
+  <div id="flow-countdown-overlay" class="minigame-overlay">
+    <div style="text-align:center;">
+      <p style="font-size:24px; color:#4ade80; font-weight:700; margin-bottom:16px;">เริ่มเกมใน...</p>
+      <div class="minigame-countdown-text" id="flow-countdown-num" style="color:#4ade80;">5</div>
+    </div>
+  </div>
+
+  <!-- Flowchart Play HUD -->
+  <div id="flow-play-hud" class="minigame-play-hud">
+    <div style="position: absolute; top: 20px; left: 20px; z-index: 52;">
+      <div class="glass px-4 py-2 flex flex-col items-center w-[130px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider" id="flow-question-count">ข้อ 1 / 4</span>
+        <div id="flow-score-display" class="game-score-display" style="font-size:24px; background:linear-gradient(135deg,#86efac,#22c55e); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">0</div>
+      </div>
+    </div>
+    <div class="mg-score-area">
+      <div class="glass px-4 py-2 flex flex-col items-end w-[100px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">Flow Score</span>
+        <div style="font-size:14px; color:#4ade80; font-weight:700;" id="flow-score-label">+0 คะแนน</div>
+      </div>
+    </div>
+    <!-- Submit circle container -->
+    <div id="flow-submit-container" class="absolute inset-0 pointer-events-none z-50" style="display:none;"></div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: RESULT
+       ========================================== -->
+  <div id="screen-result" class="screen">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 w-full max-w-sm mx-auto text-center">
+      
+      <div class="glass-strong p-8 w-full">
+        <p class="text-white/50 text-xs font-bold uppercase tracking-widest mb-2">คะแนนของคุณ</p>
+        <div id="result-score" class="result-score-big mb-6">0</div>
+
+        <div class="grid grid-cols-2 gap-3 mb-8 text-left">
+          <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+            <div class="text-[10px] text-white/40 uppercase font-bold">Perfect (3)</div>
+            <div class="text-lg font-bold text-green-400" id="res-perfect">0</div>
+          </div>
+          <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+            <div class="text-[10px] text-white/40 uppercase font-bold">Max Combo</div>
+            <div class="text-lg font-bold text-purple-400" id="res-combo">0</div>
+          </div>
+          <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+            <div class="text-[10px] text-white/40 uppercase font-bold">Trap (-1)</div>
+            <div class="text-lg font-bold text-red-400" id="res-trap">0</div>
+          </div>
+          <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+            <div class="text-[10px] text-white/40 uppercase font-bold">Total Taps</div>
+            <div class="text-lg font-bold text-cyan-400" id="res-taps">0</div>
+          </div>
+        </div>
+
+        <button id="btn-restart" class="btn-primary w-full mb-3">🔄 เล่นอีกครั้ง</button>
+        <button id="btn-exit" class="btn-secondary w-full">🏠 ออกจากเกม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       HIGH SCORE CELEBRATION
+       ========================================== -->
+  <div id="highscore-overlay" class="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-500 bg-black/80 backdrop-blur-md hidden">
+     <div class="text-center transform scale-50 transition-transform duration-700 ease-out" id="highscore-content">
+        <div class="text-[120px] mb-2 leading-none animate-bounce" style="filter: drop-shadow(0 0 30px rgba(250,204,21,0.6));">🏆</div>
+        <h1 class="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 drop-shadow-[0_0_20px_rgba(234,179,8,0.8)] uppercase italic tracking-wider mb-4">
+          New High Score!
+        </h1>
+        <div class="text-xl md:text-3xl text-white font-bold bg-white/10 inline-block px-8 py-3 rounded-full backdrop-blur-md border border-yellow-400/50 shadow-[0_0_30px_rgba(250,204,21,0.3)]">
+          สุดยอด! คุณทำลายสถิติใหม่ 🥳
+        </div>
+     </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: HISTORY
+       ========================================== -->
+  <div id="screen-history" class="screen">
+    <div class="mesh-bg"></div>
+    <div class="relative z-10 flex flex-col min-h-screen w-full max-w-lg mx-auto px-4 py-5">
+      
+      <div class="flex items-center justify-between mb-4 shrink-0">
+        <button id="btn-back-menu" class="text-white/50 hover:text-white/80 transition-colors text-sm font-medium">← กลับ</button>
+        <h2 class="text-lg font-bold">📋 ประวัติการเล่น</h2>
+        <div class="w-12"></div>
+      </div>
+
+      <!-- Time Category Tabs -->
+      <div class="glass flex mb-4 rounded-xl overflow-hidden shrink-0" id="history-time-tabs">
+        <button class="flex-1 py-2 text-xs font-bold hover:bg-white/10 transition-colors text-white/50" data-time="15">15 วิ</button>
+        <button class="flex-1 py-2 text-xs font-bold bg-white/20 hover:bg-white/30 transition-colors text-white" data-time="30">30 วิ</button>
+        <button class="flex-1 py-2 text-xs font-bold hover:bg-white/10 transition-colors text-white/50" data-time="60">1 นาที</button>
+        <button class="flex-1 py-2 text-xs font-bold hover:bg-white/10 transition-colors text-white/50" data-time="90">1.5 นาที</button>
+      </div>
+
+      <div class="glass p-3 mb-4 shrink-0 flex flex-col gap-2">
+        <div class="flex gap-2">
+          <button id="btn-sort-history" class="btn-secondary text-xs !py-2 !px-2 flex-1 !rounded-xl" data-sort="desc">⬇️ มากไปน้อย</button>
+          <button id="btn-select-all-history" class="btn-secondary text-xs !py-2 !px-2 flex-1 !rounded-xl">☑️ เลือกทั้งหมด</button>
+          <button id="btn-delete-history" class="btn-secondary text-xs !py-2 !px-2 flex-1 !rounded-xl !text-red-400 !border-red-400/30 hover:!bg-red-400/20">🗑️ ลบที่เลือก</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-export-csv" class="btn-secondary text-xs !py-2 !px-3 flex-1 !rounded-xl">📄 CSV</button>
+          <button id="btn-export-excel" class="btn-secondary text-xs !py-2 !px-3 flex-1 !rounded-xl">📊 Excel</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-2 pb-6 min-h-0" id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- Dual Hand Cursors -->
+  <div id="hand-cursor-0" class="hand-cursor-dot cursor-0"></div>
+  <div id="hand-cursor-1" class="hand-cursor-dot cursor-1"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 z-[9999] bg-[#0a0015]/95 flex flex-col items-center justify-center gap-4" style="display: none;">
+    <div class="spinner"></div>
+    <p class="text-white/50 text-sm font-bold" id="loading-text">กำลังโหลด...</p>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
