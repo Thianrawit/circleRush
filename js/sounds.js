@@ -15,13 +15,17 @@ export class SoundManager {
       fail5: new Audio('sound/fail_combo.mp3'),
       fail10: new Audio('sound/fail_10_combo.mp3'),
       mini67: new Audio('sound/67.mp3'),
-      startGame: new Audio('sound/startgame.mp3')
+      startGame: new Audio('sound/startgame.mp3'),
+      wrongMiniGame: new Audio('sound/wrongMiniGame.mp3')
     };
 
     this.audios.combo5.volume = 1.0;
     this.audios.combo10.volume = 0.5;
     this.audios.mini67.volume = 0.15;
+    this.audios.wrongMiniGame.volume = 0.7;
   }
+
+  playWrongMiniGame() { this._playAudio('wrongMiniGame'); }
 
   init() {
     if (this.initialized) return;

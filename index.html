@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body class="overflow-hidden select-none touch-none text-white font-sans bg-black">
+<body class="overflow-hidden select-none text-white font-sans bg-black">
 
   <!-- Camera Video (Hidden) -->
   <video id="camera-video" autoplay playsinline muted class="hidden"></video>
@@ -162,7 +162,7 @@
   <!-- ==========================================
        SCREEN: EFFECT SETTINGS
        ========================================== -->
-  <div id="screen-settings-effect" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-settings-effect" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
@@ -388,7 +388,7 @@
   <!-- ==========================================
        SCREEN: HAND TRACKER SETTINGS
        ========================================== -->
-  <div id="screen-settings-hand" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-settings-hand" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
@@ -443,7 +443,7 @@
   <!-- ==========================================
        SCREEN: CAMERA SETTINGS
        ========================================== -->
-  <div id="screen-settings-camera" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-settings-camera" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
@@ -513,7 +513,7 @@
   <!-- ==========================================
        SCREEN: TEST SYSTEM
        ========================================== -->
-  <div id="screen-test" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-test" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-6 text-center">
@@ -540,7 +540,7 @@
   <!-- ==========================================
        SCREEN: CALIBRATION
        ========================================== -->
-  <div id="screen-calibration" class="screen">
+  <div id="screen-calibration" class="screen touch-none">
     <canvas id="calibration-canvas" class="camera-bg"></canvas>
     <div class="camera-overlay"></div>
     <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
@@ -559,7 +559,7 @@
   <!-- ==========================================
        SCREEN: GAME
        ========================================== -->
-  <div id="screen-game" class="screen">
+  <div id="screen-game" class="screen touch-none">
     <canvas id="game-camera-canvas" class="camera-bg"></canvas>
     <div class="camera-overlay"></div>
     <canvas id="hand-overlay-canvas" class="fixed inset-0 z-[2] pointer-events-none w-full h-full"></canvas>
@@ -995,7 +995,7 @@
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto space-y-2 pb-6 min-h-0" id="history-list"></div>
+      <div class="flex-1 !overflow-y-auto space-y-2 pb-6 min-h-0" id="history-list"></div>
     </div>
   </div>
 

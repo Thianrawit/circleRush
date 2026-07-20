@@ -339,6 +339,15 @@ html, body {
   90% { transform: translate(-1px,-1px) rotate(-0.1deg); }
 }
 .shake { animation: screenShake 0.3s ease-in-out; }
+.shake-error { animation: screenShake 0.5s ease-in-out; }
+
+/* === Screen Flash Red === */
+@keyframes flashRed {
+  0% { box-shadow: inset 0 0 0 0px rgba(239, 68, 68, 0); }
+  20% { box-shadow: inset 0 0 0 20px rgba(239, 68, 68, 0.8); }
+  100% { box-shadow: inset 0 0 0 0px rgba(239, 68, 68, 0); }
+}
+.flash-red { animation: flashRed 0.5s ease-out; }
 
 /* === Calibration === */
 .calib-countdown {
@@ -924,7 +933,7 @@ html, body {
 </style>
 </head>
 
-<body class="overflow-hidden select-none touch-none text-white font-sans bg-black">
+<body class="overflow-hidden select-none text-white font-sans bg-black">
 
   <!-- Camera Video (Hidden) -->
   <video id="camera-video" autoplay playsinline muted class="hidden"></video>
@@ -1051,7 +1060,7 @@ html, body {
   <!-- ==========================================
        SCREEN: EFFECT SETTINGS
        ========================================== -->
-  <div id="screen-settings-effect" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-settings-effect" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
@@ -1277,7 +1286,7 @@ html, body {
   <!-- ==========================================
        SCREEN: HAND TRACKER SETTINGS
        ========================================== -->
-  <div id="screen-settings-hand" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-settings-hand" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
@@ -1332,7 +1341,7 @@ html, body {
   <!-- ==========================================
        SCREEN: CAMERA SETTINGS
        ========================================== -->
-  <div id="screen-settings-camera" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-settings-camera" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
@@ -1402,7 +1411,7 @@ html, body {
   <!-- ==========================================
        SCREEN: TEST SYSTEM
        ========================================== -->
-  <div id="screen-test" class="screen overflow-y-auto pb-10 touch-pan-y">
+  <div id="screen-test" class="screen !overflow-y-auto pb-10 touch-pan-y">
     <div class="mesh-bg"></div>
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-6 text-center">
@@ -1429,7 +1438,7 @@ html, body {
   <!-- ==========================================
        SCREEN: CALIBRATION
        ========================================== -->
-  <div id="screen-calibration" class="screen">
+  <div id="screen-calibration" class="screen touch-none">
     <canvas id="calibration-canvas" class="camera-bg"></canvas>
     <div class="camera-overlay"></div>
     <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
@@ -1448,7 +1457,7 @@ html, body {
   <!-- ==========================================
        SCREEN: GAME
        ========================================== -->
-  <div id="screen-game" class="screen">
+  <div id="screen-game" class="screen touch-none">
     <canvas id="game-camera-canvas" class="camera-bg"></canvas>
     <div class="camera-overlay"></div>
     <canvas id="hand-overlay-canvas" class="fixed inset-0 z-[2] pointer-events-none w-full h-full"></canvas>
@@ -1884,7 +1893,7 @@ html, body {
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto space-y-2 pb-6 min-h-0" id="history-list"></div>
+      <div class="flex-1 !overflow-y-auto space-y-2 pb-6 min-h-0" id="history-list"></div>
     </div>
   </div>
 
@@ -2567,8 +2576,8 @@ class HandTracker {
 
     // Dual cursors (index finger tips)
     this.cursors = [
-      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false },
-      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false }
+      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false },
+      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false }
     ];
     this.cursorSmoothing = 0.75; // increased responsiveness
     this.settings = null;
@@ -2676,7 +2685,7 @@ class HandTracker {
   /** Reset calibration */
   resetCalibration() {
     this.calibrated = false;
-    this.cursors.forEach(c => { c.active = false; c.touching = false; c.isPinching = false; });
+    this.cursors.forEach(c => { c.active = false; c.touching = false; });
   }
 
   /**
@@ -2707,21 +2716,6 @@ class HandTracker {
       cursor.x = cursor.smoothX;
       cursor.y = cursor.smoothY;
       cursor.active = true;
-
-      // Pinch detection (distance between thumb tip and index tip)
-      const thumb = landmarks[4];
-      const index = landmarks[8];
-      const pinchDist = Math.hypot((thumb.x - index.x) * screenW, (thumb.y - index.y) * screenH);
-      cursor.isPinching = pinchDist < 100; // 100px threshold for pinch
-
-      // Fist detection (all 4 fingertips closer to wrist than their knuckles)
-      const wrist = landmarks[0];
-      const getDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-      const isIndexCurled = getDist(landmarks[8], wrist) < getDist(landmarks[5], wrist);
-      const isMiddleCurled = getDist(landmarks[12], wrist) < getDist(landmarks[9], wrist);
-      const isRingCurled = getDist(landmarks[16], wrist) < getDist(landmarks[13], wrist);
-      const isPinkyCurled = getDist(landmarks[20], wrist) < getDist(landmarks[17], wrist);
-      cursor.isFist = isIndexCurled && isMiddleCurled && isRingCurled && isPinkyCurled;
     }
   }
 
@@ -2863,7 +2857,6 @@ class OsuGame {
     this.hasMiniGameSpawned = false;
     this.hasMathGameSpawned = false;
     this.hasCopyGameSpawned = false;
-    this.hasFlowchartGameSpawned = false;
   }
 
   updateFreezeState(now) {
@@ -2930,8 +2923,7 @@ class OsuGame {
       toggleClock: true, rateClock: 40,
       toggleMini: true, rateMini: 20,
       toggleMath: true, rateMath: 20,
-      toggleCopy: true, rateCopy: 20,
-      toggleFlow: true, rateFlow: 20
+      toggleCopy: true, rateCopy: 20
     };
 
     let pool = [];
@@ -2940,7 +2932,6 @@ class OsuGame {
     if(effSettings.toggleMini && !this.hasMiniGameSpawned) pool.push({type: 'mini', weight: effSettings.rateMini});
     if(effSettings.toggleMath && !this.hasMathGameSpawned) pool.push({type: 'math', weight: effSettings.rateMath});
     if(effSettings.toggleCopy && !this.hasCopyGameSpawned) pool.push({type: 'copy', weight: effSettings.rateCopy});
-    if(effSettings.toggleFlow && !this.hasFlowchartGameSpawned) pool.push({type: 'flow', weight: effSettings.rateFlow ?? 20});
 
     const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
 
@@ -2957,7 +2948,6 @@ class OsuGame {
       if(specialType === 'mini') this.hasMiniGameSpawned = true;
       if(specialType === 'math') this.hasMathGameSpawned = true;
       if(specialType === 'copy') this.hasCopyGameSpawned = true;
-      if(specialType === 'flow') this.hasFlowchartGameSpawned = true;
     }
 
     if (!specialType) spawnSpecial = false;
@@ -3047,7 +3037,7 @@ class OsuGame {
     this.positiveCircle = null;
     this.negativeCircle = null;
 
-    if (effectType === 'ice' || effectType === 'clock' || effectType === 'mini' || effectType === 'math' || effectType === 'copy' || effectType === 'flow') {
+    if (effectType === 'ice' || effectType === 'clock' || effectType === 'mini' || effectType === 'math' || effectType === 'copy') {
       this.specialCircle = {
         id: 'special_test_' + this.roundCount,
         x: pos.x, y: pos.y,
@@ -3416,23 +3406,6 @@ class App {
     this.copySkipHoldStart = 0;
     this.copyIsHoveringSkip = false;
 
-    // Flowchart Minigame state
-    this.flowGameActive = false;
-    this.flowGamePhase = 'none'; // 'none','intro','rules','tutorial','countdown','play','checking'
-    this.flowGameScore = 0;
-    this.flowQuestionIndex = 0;
-    this.flowCurrentQuestions = [];
-    this.flowTotalQuestions = 4;
-    this.flowSkipHoldStart = 0;
-    this.flowIsHoveringSkip = false;
-    this.flowBlocks = [];       // floating blocks in play
-    this.flowSlots = [];        // answer slots
-    this.flowGrabbedBlock = null; // currently grabbed block {id, el, offsetX, offsetY}
-    this.flowTutorialState = 'idle'; // 'idle','grabbed','placed'
-    this.flowTutorialBlockEl = null;
-    this.flowSubmitHoldStart = 0;
-    this.flowIsHoveringSubmit = false;
-
     this.dom = {};
   }
 
@@ -3440,13 +3413,7 @@ class App {
     this._cacheDom();
     this._loadSettings();
     this._bindEvents();
-    
-    // Initial state setup for history API
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState({ screen: 'menu' }, '', '#menu');
-    }
-    
-    this.showScreen('menu', false);
+    this.showScreen('menu');
     console.log('[App] AR OSU Initialized');
   }
 
@@ -3521,13 +3488,6 @@ class App {
       copyScore: document.getElementById('copy-score'),
       copyTime: document.getElementById('copy-time'),
 
-      // Flowchart settings
-      effRateFlow: document.getElementById('eff-rate-flow'),
-      effToggleFlow: document.getElementById('eff-toggle-flow'),
-      flowSettingsPanel: document.getElementById('flow-settings-panel'),
-      flowScore: document.getElementById('flow-score'),
-      flowQcount: document.getElementById('flow-qcount'),
-
       effScorePos: document.getElementById('eff-score-pos'),
       effScoreNeg: document.getElementById('eff-score-neg'),
       effScoreNegMin: document.getElementById('eff-score-neg-min'),
@@ -3574,7 +3534,6 @@ class App {
       testEffMini: document.getElementById('test-eff-mini'),
       testEffMath: document.getElementById('test-eff-math'),
       testEffCopy: document.getElementById('test-eff-copy'),
-      testEffFlow: document.getElementById('test-eff-flow'),
       btnExitTestGame: document.getElementById('btn-exit-test-game'),
 
       // Calibration
@@ -3639,24 +3598,6 @@ class App {
       copyQuestionText: document.getElementById('copy-question-text'),
       copyScoreDisplay: document.getElementById('copy-score-display'),
       copyScoreLabel: document.getElementById('copy-score-label'),
-
-      // Flowchart Minigame
-      flowIntroOverlay: document.getElementById('flow-intro-overlay'),
-      flowIntroCountdown: document.getElementById('flow-intro-countdown'),
-      flowSkipContainer: document.getElementById('flow-skip-container'),
-      flowRulesOverlay: document.getElementById('flow-rules-overlay'),
-      flowRulesScore: document.getElementById('flow-rules-score'),
-      flowTutorialOverlay: document.getElementById('flow-tutorial-overlay'),
-      flowTutorialDropzone: document.getElementById('flow-tutorial-dropzone'),
-      flowTutorialBlock: document.getElementById('flow-tutorial-block'),
-      flowTutorialText: document.getElementById('flow-tutorial-text'),
-      flowCountdownOverlay: document.getElementById('flow-countdown-overlay'),
-      flowCountdownNum: document.getElementById('flow-countdown-num'),
-      flowPlayHud: document.getElementById('flow-play-hud'),
-      flowQuestionCount: document.getElementById('flow-question-count'),
-      flowScoreDisplay: document.getElementById('flow-score-display'),
-      flowScoreLabel: document.getElementById('flow-score-label'),
-      flowSubmitContainer: document.getElementById('flow-submit-container'),
 
       // Result
       resultScore: document.getElementById('result-score'),
@@ -3786,8 +3727,7 @@ class App {
       'effRateMath', 'mathQCount1', 'mathQCount2', 'mathQCount3',
       'mathScore', 'mathTime', 'mathDigits', 'mathOperands',
       'mathOpAdd', 'mathOpSub', 'mathOpMul', 'mathOpDiv', 'mathOpPow', 'mathOpSqrt',
-      'effRateCopy', 'copyScore', 'copyTime',
-      'effRateFlow', 'flowScore', 'flowQcount'
+      'effRateCopy', 'copyScore', 'copyTime'
     ];
     inputsToUpdate.forEach(key => {
       if (this.dom[key]) {
@@ -3816,12 +3756,6 @@ class App {
         } else {
           this.dom.copySettingsPanel.style.display = 'none';
         }
-      });
-    }
-
-    if (this.dom.effToggleFlow && this.dom.flowSettingsPanel) {
-      this.dom.effToggleFlow.addEventListener('change', () => {
-        this.dom.flowSettingsPanel.style.display = this.dom.effToggleFlow.checked ? 'flex' : 'none';
       });
     }
 
@@ -3894,18 +3828,12 @@ class App {
         }
 
         this.dom.effRateCopy.value = 20;
-        this.dom.effToggleCopy.checked = false;
+        this.dom.effToggleCopy.checked = true;
         if (this.dom.copySettingsPanel) this.dom.copySettingsPanel.style.display = 'flex';
         if (this.dom.copyScore) {
           this.dom.copyScore.value = 5;
           this.dom.copyTime.value = 10;
         }
-
-        if (this.dom.effRateFlow) this.dom.effRateFlow.value = 20;
-        if (this.dom.effToggleFlow) this.dom.effToggleFlow.checked = true;
-        if (this.dom.flowSettingsPanel) this.dom.flowSettingsPanel.style.display = 'flex';
-        if (this.dom.flowScore) this.dom.flowScore.value = 5;
-        if (this.dom.flowQcount) this.dom.flowQcount.value = 4;
 
         this.dom.effScorePos.value = 3;
         this.dom.effScoreNeg.value = 2;
@@ -3960,7 +3888,6 @@ class App {
     this.dom.testEffMini.addEventListener('click', () => startTest('mini'));
     this.dom.testEffMath?.addEventListener('click', () => startTest('math'));
     this.dom.testEffCopy?.addEventListener('click', () => startTest('copy'));
-    this.dom.testEffFlow?.addEventListener('click', () => startTest('flow'));
 
     this.dom.btnExitTestGame.addEventListener('click', () => {
       this.sound.playTick();
@@ -4057,40 +3984,14 @@ class App {
         }
       }
     });
-
-    // Handle back button for screens
-    window.addEventListener('popstate', (e) => {
-      if (e.state && e.state.screen) {
-        this.showScreen(e.state.screen, false);
-      } else {
-        this.showScreen('menu', false);
-      }
-    });
   }
 
   // --- Screens ---
-  showScreen(name, pushHistory = true) {
-    if (this.currentScreen === name) return;
+  showScreen(name) {
     if (this.animFrameId) {
       cancelAnimationFrame(this.animFrameId);
       this.animFrameId = null;
     }
-
-    // Cleanup when leaving specific screens via browser back button
-    if (this.currentScreen === 'settings-camera' && name !== 'settings-camera') {
-      this._stopCameraPreview();
-    }
-    if ((this.currentScreen === 'game' || this.currentScreen === 'calibration') && name !== 'game' && name !== 'calibration' && name !== 'result') {
-      this.camera.stop();
-      this.handTracker.resetCalibration();
-      this.isTestMode = false;
-      if (this.dom.btnExitTestGame) this.dom.btnExitTestGame.classList.add('hidden');
-    }
-    
-    if (pushHistory && window.history && window.history.pushState) {
-      window.history.pushState({ screen: name }, '', '#' + name);
-    }
-
     ['menu', 'calibration', 'game', 'result', 'history', 'settings', 'settings-hub', 'settings-effect', 'settings-hand', 'settings-camera', 'test'].forEach(s => {
       document.getElementById(`screen-${s}`)?.classList.remove('active');
     });
@@ -4128,17 +4029,6 @@ class App {
     this.dom.copyPlayHud?.classList.remove('active');
     if (this.dom.copySkipContainer) this.dom.copySkipContainer.innerHTML = '';
     this.copyGameActive = false;
-    
-    // Flowchart minigame cleanup
-    this._hideAllFlowOverlays();
-    if (this.dom.flowPlayHud) this.dom.flowPlayHud.classList.remove('active');
-    if (this.dom.flowSubmitContainer) { this.dom.flowSubmitContainer.innerHTML = ''; this.dom.flowSubmitContainer.style.display = 'none'; }
-    this.dom.osuPlayfield.innerHTML = '';
-    this.flowGameActive = false;
-    this.flowGamePhase = 'none';
-    this.flowBlocks = [];
-    this.flowSlots = [];
-    this.flowGrabbedBlock = null;
     
     if (this.statusBorderTimeout) {
       clearTimeout(this.statusBorderTimeout);
@@ -4373,11 +4263,6 @@ class App {
       }
       if (this.copyGameActive) {
         this._updateCopyGame(result, cursors);
-        this.animFrameId = requestAnimationFrame(loop);
-        return;
-      }
-      if (this.flowGameActive) {
-        this._updateFlowGame(cursors);
         this.animFrameId = requestAnimationFrame(loop);
         return;
       }
@@ -4641,8 +4526,6 @@ class App {
       this._startMathGame();
     } else if (effectType === 'copy') {
       this._startCopyGame();
-    } else if (effectType === 'flow') {
-      this._startFlowGame();
     }
   }
 
@@ -4666,9 +4549,6 @@ class App {
     } else if (hit.specialType === 'copy') {
       // Start Copyright Minigame
       this._startCopyGame();
-    } else if (hit.specialType === 'flow') {
-      // Start Flowchart Minigame
-      this._startFlowGame();
     }
   }
 
@@ -5264,7 +5144,6 @@ class App {
       else if (st === 'ice') { img.src = 'icon/ice.png'; ring.classList.add('ice-ring'); body.classList.add('ice-body'); }
       else if (st === 'math') { img.src = 'icon/calculator.png'; ring.classList.add('math-ring'); body.classList.add('math-body'); }
       else if (st === 'copy') { img.src = 'icon/CC/CC.png'; ring.classList.add('copy-ring'); body.classList.add('copy-body'); }
-      else if (st === 'flow') { img.src = 'icon/flowchart.png'; ring.classList.add('flow-ring'); body.classList.add('flow-body'); }
       else { img.src = 'icon/67.png'; ring.classList.add('mini-ring'); body.classList.add('mini-body'); }
 
       body.appendChild(img);
@@ -5479,15 +5358,6 @@ class App {
           }
           if(this.dom.copyScore) this.dom.copyScore.value = s.effect.copyScore ?? 5;
           if(this.dom.copyTime) this.dom.copyTime.value = s.effect.copyTime ?? 10;
-          if(this.dom.effRateFlow) this.dom.effRateFlow.value = s.effect.rateFlow ?? 20;
-          if(this.dom.effToggleFlow) {
-            this.dom.effToggleFlow.checked = s.effect.toggleFlow ?? true;
-            if (this.dom.flowSettingsPanel) {
-              this.dom.flowSettingsPanel.style.display = this.dom.effToggleFlow.checked ? 'flex' : 'none';
-            }
-          }
-          if(this.dom.flowScore) this.dom.flowScore.value = s.effect.flowScore ?? 5;
-          if(this.dom.flowQcount) this.dom.flowQcount.value = s.effect.flowQcount ?? 4;
           if(this.dom.mathQCount1) {
             this.dom.mathQCount1.value = s.effect.mathQCount1 ?? 3;
             this.dom.mathQCount2.value = s.effect.mathQCount2 ?? 5;
@@ -5555,13 +5425,9 @@ class App {
         rateMath: parseInt(this.dom.effRateMath?.value || 20),
         toggleMath: this.dom.effToggleMath?.checked ?? true,
         rateCopy: parseInt(this.dom.effRateCopy?.value || 20),
-        toggleCopy: this.dom.effToggleCopy?.checked ?? false,
+        toggleCopy: this.dom.effToggleCopy?.checked ?? true,
         copyScore: parseInt(this.dom.copyScore?.value || 5),
         copyTime: parseInt(this.dom.copyTime?.value || 10),
-        rateFlow: parseInt(this.dom.effRateFlow?.value || 20),
-        toggleFlow: this.dom.effToggleFlow?.checked ?? true,
-        flowScore: parseInt(this.dom.flowScore?.value || 5),
-        flowQcount: Math.min(6, Math.max(1, parseInt(this.dom.flowQcount?.value || 4))),
         mathQCount1: parseInt(this.dom.mathQCount1?.value || 3),
         mathQCount2: parseInt(this.dom.mathQCount2?.value || 5),
         mathQCount3: parseInt(this.dom.mathQCount3?.value || 10),
@@ -5621,10 +5487,6 @@ class App {
         toggleCopy: this.dom.effToggleCopy?.checked ?? true,
         copyScore: parseInt(this.dom.copyScore?.value || 5),
         copyTime: parseInt(this.dom.copyTime?.value || 10),
-        rateFlow: parseInt(this.dom.effRateFlow?.value || 20),
-        toggleFlow: this.dom.effToggleFlow?.checked ?? true,
-        flowScore: parseInt(this.dom.flowScore?.value || 5),
-        flowQcount: Math.min(6, Math.max(1, parseInt(this.dom.flowQcount?.value || 4))),
         mathQCount1: parseInt(this.dom.mathQCount1?.value || 3),
         mathQCount2: parseInt(this.dom.mathQCount2?.value || 5),
         mathQCount3: parseInt(this.dom.mathQCount3?.value || 10),
@@ -6045,1026 +5907,6 @@ class App {
     if (this.copyGameScore > 0) {
       this.game.score += this.copyGameScore;
       this._spawnScorePopup(window.innerWidth/2, window.innerHeight/2, { score: this.copyGameScore, label: `ลิขสิทธิ์! +${this.copyGameScore}`, type: 'positive' });
-    }
-    this.lastRenderedTime = -1;
-    this.lastRenderedScore = -1;
-  }
-
-  // ====== FLOWCHART MINIGAME ======
-
-  // ---- Flowchart question bank (6 questions: 3 sequence + 3 condition) ----
-  _getFlowchartBank() {
-    return [
-      // ===== SEQUENCE =====
-      {
-        type: 'sequence',
-        title: '🌱 ปลูกต้นไม้',
-        noConnector: true,
-        scale: -0.15,
-        steps: [
-          { shape: 'terminal', label: 'เริ่มต้น' },
-          { shape: 'process',  label: 'ขุดหลุม' },
-          { shape: 'process',  label: 'หยอดเมล็ด' },
-          { shape: 'process',  label: 'กลบดิน' },
-          { shape: 'process',  label: 'รดน้ำ' },
-          { shape: 'terminal', label: 'สิ้นสุด' }
-        ],
-        layout: [[0], [1], [2], [3], [4], [5]]
-      },
-      // ===== SEQUENCE 1: ทอดไข่ดาว =====
-      {
-        type: 'sequence',
-        title: '🍳 ขั้นตอนทอดไข่ดาว',
-        splitIdx: 4,   // กำหนดตำแหน่งที่จะตัดขึ้นคอลัมน์ใหม่ (ถ้าไม่ใส่จะคำนวณอัตโนมัติเมื่อขั้นตอนเกิน 5)
-        scale: 1,   // ย่อขนาดลง 15% (สามารถใส่เป็นค่าลบ เช่น -0.15 หรือค่าบวกตรงๆ เช่น 0.85)
-        steps: [
-          { shape: 'terminal', label: 'เริ่มต้น' },
-          { shape: 'process',  label: 'ตั้งกระทะ' },
-          { shape: 'process',  label: 'เทน้ำมัน' },
-          { shape: 'process',  label: 'ตอกไข่' },
-          { shape: 'process',  label: 'รอให้สุก' },
-          { shape: 'process',  label: 'ตักใส่จาน' },
-          { shape: 'terminal', label: 'สิ้นสุด' }
-        ],
-        layout: [[0], [1], [2], [3], [4], [5], [6]]
-      },
-      // ===== SEQUENCE 2: ล้างมือ =====
-      {
-        type: 'sequence',
-        title: '🙌 ขั้นตอนล้างมือให้สะอาด',
-        steps: [
-          { shape: 'terminal', label: 'เริ่มต้น' },
-          { shape: 'process',  label: 'เปิดน้ำ' },
-          { shape: 'process',  label: 'ทาสบู่' },
-          { shape: 'process',  label: 'ถูมือ 20 วิ' },
-          { shape: 'process',  label: 'ล้างออก' },
-          { shape: 'process',  label: 'เช็ดมือ' },
-          { shape: 'terminal', label: 'สิ้นสุด' }
-        ],
-        layout: [[0], [1], [2], [3], [4], [5], [6]]
-      },
-      // ===== SEQUENCE 3: คำนวณพื้นที่สามเหลี่ยม (I/O) =====
-      {
-        type: 'sequence',
-        title: '📐 คำนวณพื้นที่สามเหลี่ยม โดยรับค่าฐานก่อนตามลำดับ',
-        steps: [
-          { shape: 'terminal', label: 'เริ่มต้น' },
-          { shape: 'io',       label: 'รับค่า ฐาน' },
-          { shape: 'io',       label: 'รับค่า ความสูง' },
-          { shape: 'process',  label: 'พื้นที่ = 0.5 x ฐาน x สูง' },
-          { shape: 'io',       label: 'แสดงผลพื้นที่' },
-          { shape: 'terminal', label: 'สิ้นสุด' }
-        ],
-        layout: [[0], [1], [2], [3], [4], [5]]
-      },
-      // ===== CONDITION 1: ฝนตกหรือไม่? =====
-      {
-        type: 'condition',
-        title: '🌧️ ฝนตกหรือไม่?',
-        steps: [
-          { shape: 'terminal',  label: 'เริ่มต้น' },
-          { shape: 'decision',  label: 'ฝนตก?' },
-          { shape: 'process',   label: 'กางร่ม' },    // yes branch
-          { shape: 'process',   label: 'ไม่ต้องกางร่ม' }, // no branch
-          { shape: 'terminal',  label: 'สิ้นสุด' }
-        ],
-        layout: [[0], [1], [{idx: 2, lbl: 'ใช่'}, {idx: 3, lbl: 'ไม่ใช่'}], [4]]
-      },
-      // ===== CONDITION 2: ข้ามถนน =====
-      {
-        type: 'condition',
-        title: '🚦 ข้ามถนนปลอดภัย',
-        steps: [
-          { shape: 'terminal', label: 'เริ่มต้น' },
-          { shape: 'decision', label: 'ไฟเขียว?' },
-          { shape: 'process',  label: 'ข้ามถนน' },       // yes
-          { shape: 'process',  label: 'รอไฟเขียว' },      // no
-          { shape: 'terminal', label: 'สิ้นสุด' }
-        ],
-        layout: [[0], [1], [{idx: 2, lbl: 'ใช่'}, {idx: 3, lbl: 'ไม่ใช่'}], [4]]
-      },
-      // ===== CONDITION 3: เกรดผ่านหรือไม่? =====
-      {
-        type: 'condition',
-        title: '📝 ผลการสอบต้องมากกว่าหรือเท่ากับ 50 คะแนน',
-        steps: [
-          { shape: 'terminal', label: 'เริ่มต้น' },
-          { shape: 'io',       label: 'รับคะแนน' },
-          { shape: 'decision', label: 'คะแนน >= 50?' },
-          { shape: 'process',  label: 'ผ่าน ✅' },         // yes
-          { shape: 'process',  label: 'ไม่ผ่าน ❌' },      // no
-          { shape: 'terminal', label: 'สิ้นสุด' }
-        ],
-        layout: [[0], [1], [2], [{idx: 3, lbl: 'ใช่'}, {idx: 4, lbl: 'ไม่ใช่'}], [5]]
-      }
-    ];
-  }
-
-  _hideAllFlowOverlays() {
-    if (this.dom.flowIntroOverlay) this.dom.flowIntroOverlay.classList.remove('active');
-    if (this.dom.flowRulesOverlay) this.dom.flowRulesOverlay.classList.remove('active');
-    if (this.dom.flowTutorialOverlay) this.dom.flowTutorialOverlay.classList.remove('active');
-    if (this.dom.flowCountdownOverlay) this.dom.flowCountdownOverlay.classList.remove('active');
-  }
-
-  _startFlowGame() {
-    this.flowGameActive = true;
-    this.flowGamePhase = 'intro';
-    this.flowGameScore = 0;
-    this.flowQuestionIndex = 0;
-    this.flowBlocks = [];
-    this.flowSlots = [];
-    this.flowGrabbedBlock = null;
-    this.flowIsHoveringSkip = false;
-    this.flowSkipHoldStart = 0;
-    this.flowIsHoveringSubmit = false;
-    this.flowSubmitHoldStart = 0;
-    this.flowTutorialState = 'idle';
-
-    const s = this.game.settings?.effect;
-    this.flowSettings = {
-      score: s?.flowScore ?? 5,
-      qcount: Math.min(6, Math.max(1, s?.flowQcount ?? 4))
-    };
-    // Must have 2 sequence + 2 condition from random 4 of 6
-    const bank = this._getFlowchartBank();
-    const seqs = bank.filter(q => q.type === 'sequence').sort(() => Math.random() - 0.5);
-    const conds = bank.filter(q => q.type === 'condition').sort(() => Math.random() - 0.5);
-    const maxQ = this.flowSettings.qcount;
-    const seqCount = Math.ceil(maxQ / 2);
-    const condCount = maxQ - seqCount;
-    this.flowCurrentQuestions = [
-      ...seqs.slice(0, seqCount),
-      ...conds.slice(0, condCount)
-    ].sort(() => Math.random() - 0.5);
-
-    this.dom.osuPlayfield.innerHTML = '';
-    this.game.activateFreeze(999999);
-
-    // Show intro overlay
-    this.dom.flowIntroOverlay.classList.add('active');
-    this.dom.flowIntroCountdown.style.display = 'none';
-    // Setup skip circle bottom-left
-    this._setupFlowSkipCircle();
-
-    this.sound.playIceFreeze();
-    if (this.dom.flowRulesScore) this.dom.flowRulesScore.textContent = this.flowSettings.score;
-    if (this.dom.flowScoreDisplay) this.dom.flowScoreDisplay.textContent = '0';
-  }
-
-  _setupFlowSkipCircle() {
-    const marginX = this.game.margins.horizontal ?? 90;
-    const marginY = this.game.margins.bottom ?? 60;
-    const skipX = window.innerWidth - marginX - 60; // Move to right side
-    const skipY = window.innerHeight - marginY - 60;
-
-    if (!this.dom.flowSkipContainer) return;
-    this.dom.flowSkipContainer.style.display = 'block';
-    this.dom.flowSkipContainer.className = 'absolute inset-0 pointer-events-none z-50';
-    this.dom.flowSkipContainer.innerHTML = `
-      <div id="flow-skip-circle" class="osu-circle" style="left:${skipX}px; top:${skipY}px;">
-        <div class="circle-body flow-body flex items-center justify-center text-white font-bold pointer-events-none" style="width:80px; height:80px; font-size:20px; z-index:10;">ข้าม</div>
-        <div id="flow-skip-progress" class="absolute rounded-full border-4 border-white opacity-50 pointer-events-none" style="inset:0; z-index:15; clip-path: polygon(50% 50%, 50% 0%, 50% 0%);"></div>
-      </div>
-    `;
-    this.flowSkipX = skipX;
-    this.flowSkipY = skipY;
-  }
-
-  _updateFlowGame(cursors) {
-    const now = performance.now();
-
-    if (this.flowGamePhase === 'intro') {
-      this._handleFlowSkip(cursors, now);
-      return;
-    }
-
-    if (this.flowGamePhase === 'rules') {
-      // Wait 5 seconds then go to tutorial
-      const elapsed = now - this.flowRulesStartTime;
-      if (elapsed >= 5000) {
-        this.flowGamePhase = 'tutorial';
-        this.dom.flowRulesOverlay.classList.remove('active');
-        this.dom.flowTutorialOverlay.classList.add('active');
-        this._setupFlowTutorial();
-      }
-      return;
-    }
-
-    if (this.flowGamePhase === 'tutorial') {
-      this._handleFlowTutorial(cursors);
-      return;
-    }
-
-    if (this.flowGamePhase === 'countdown') {
-      const elapsed = now - this.flowCountdownStartTime;
-      const remain = Math.max(0, Math.ceil((5000 - elapsed) / 1000));
-      if (this.dom.flowCountdownNum && this.dom.flowCountdownNum.textContent !== remain.toString()) {
-        this.dom.flowCountdownNum.textContent = remain;
-        if (remain > 0 && remain <= 3) this.sound.playClockTick();
-      }
-      if (elapsed >= 5000) {
-        this.flowGamePhase = 'play';
-        this.dom.flowCountdownOverlay.classList.remove('active');
-        this.dom.flowPlayHud.classList.add('active');
-        this._spawnFlowQuestion();
-      }
-      return;
-    }
-
-    if (this.flowGamePhase === 'play') {
-      this._handleFlowPlay(cursors, now);
-      return;
-    }
-
-    if (this.flowGamePhase === 'submit_hold') {
-      this._handleFlowSubmitHold(cursors, now);
-      return;
-    }
-
-    if (this.flowGamePhase === 'checking') {
-      // Handled by setTimeout chain
-      return;
-    }
-  }
-
-  _handleFlowSkip(cursors, now) {
-    const skipEl = document.getElementById('flow-skip-circle');
-    if (!skipEl) return;
-    const skipX = this.flowSkipX;
-    const skipY = this.flowSkipY;
-
-    let isHovering = false;
-    cursors.forEach((c, idx) => {
-      if (Math.hypot(c.x - skipX, c.y - skipY) < 55) {
-        isHovering = true;
-        this.dom.cursors[idx].classList.add('touching');
-        setTimeout(() => this.dom.cursors[idx].classList.remove('touching'), 100);
-      }
-    });
-
-    if (isHovering) {
-      if (!this.flowIsHoveringSkip) {
-        this.flowIsHoveringSkip = true;
-        this.flowSkipHoldStart = now;
-      }
-      const holdTime = now - this.flowSkipHoldStart;
-      const progress = Math.min(1, holdTime / 3000);
-      const p = document.getElementById('flow-skip-progress');
-      if (p) {
-        const deg = progress * 360;
-        if (deg <= 45) p.style.clipPath = `polygon(50% 50%, 50% 0%, ${50 + Math.tan(deg*Math.PI/180)*50}% 0%)`;
-        else if (deg <= 135) p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% ${50 + Math.tan((deg-90)*Math.PI/180)*50}%)`;
-        else if (deg <= 225) p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, ${50 - Math.tan((deg-180)*Math.PI/180)*50}% 100%)`;
-        else if (deg <= 315) p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 0% 100%, 0% ${50 - Math.tan((deg-270)*Math.PI/180)*50}%)`;
-        else p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${50 + Math.tan((deg-360)*Math.PI/180)*50}% 0%)`;
-      }
-      if (holdTime >= 3000) {
-        this.sound.playTapPositive(3);
-        this.flowIsHoveringSkip = false;
-        // Move to rules phase
-        this.dom.flowIntroOverlay.classList.remove('active');
-        if (this.dom.flowSkipContainer) { this.dom.flowSkipContainer.innerHTML = ''; this.dom.flowSkipContainer.style.display = 'none'; }
-        this.flowGamePhase = 'rules';
-        this.flowRulesStartTime = performance.now();
-        this.dom.flowRulesOverlay.classList.add('active');
-      }
-    } else {
-      if (this.flowIsHoveringSkip) {
-        this.flowIsHoveringSkip = false;
-        const p = document.getElementById('flow-skip-progress');
-        if (p) p.style.clipPath = `polygon(50% 50%, 50% 0%, 50% 0%)`;
-      }
-    }
-  }
-
-  _setupFlowTutorial() {
-    this.flowTutorialState = 'idle';
-    this.flowTutorialHasDeleted = false;
-    this.flowTutorialDelStart = 0;
-    if (this.dom.flowTutorialText) {
-      this.dom.flowTutorialText.innerHTML = `วิธีการเล่น<br><span style="font-size:15px; color:rgba(255,255,255,0.7); font-weight:400;">ใช้ 2 นิ้ว (โป้งและชี้) หยิบที่บล็อคคำสั่ง<br>แล้วมาวางที่ ช่องคำตอบ</span>`;
-    }
-    const block = this.dom.flowTutorialBlock;
-    const dropzone = this.dom.flowTutorialDropzone;
-    if (!block || !dropzone) return;
-
-    // Reset block text
-    block.innerHTML = `พร้อมแล้ว`;
-    block.classList.remove('error-anim');
-
-    // Random floating position for tutorial block
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight / 2;
-    let dx = 350 + Math.random() * 250;
-    let dy = 200 + Math.random() * 150;
-    if (Math.random() > 0.5) dx = -dx;
-    if (Math.random() > 0.5) dy = -dy;
-
-    const marginW = 120;
-    const marginH = 120;
-    let rx = cx + dx;
-    let ry = cy + dy;
-    if (rx < marginW) rx = marginW;
-    if (rx > window.innerWidth - marginW) rx = window.innerWidth - marginW;
-    if (ry < marginH) ry = marginH;
-    if (ry > window.innerHeight - marginH) ry = window.innerHeight - marginH;
-
-    block.style.position = 'absolute';
-    block.style.left = rx + 'px';
-    block.style.top = ry + 'px';
-    block.style.transform = 'translate(-50%, -50%)';
-  }
-
-  _handleFlowTutorial(cursors) {
-    const block = this.dom.flowTutorialBlock;
-    const dropzone = this.dom.flowTutorialDropzone;
-    if (!block || !dropzone) return;
-
-    if (this.flowTutorialState === 'placed' && !this.flowTutorialHasDeleted) {
-      let rect = block.getBoundingClientRect();
-      let bx = rect.left + rect.width / 2;
-      let by = rect.top + rect.height / 2;
-
-      let deletingCursor = cursors.find(c => c.isFist && Math.hypot(c.x - bx, c.y - by) < 150);
-      if (deletingCursor) {
-        if (!this.flowTutorialDelStart) {
-          this.flowTutorialDelStart = performance.now();
-        } else {
-          let holdTime = performance.now() - this.flowTutorialDelStart;
-          
-          if (!block.classList.contains('fc-removing')) {
-            block.classList.add('fc-removing');
-            const badge = document.createElement('div');
-            badge.className = 'remove-countdown';
-            block.appendChild(badge);
-          }
-          
-          let remain = Math.ceil((5000 - holdTime) / 1000);
-          const badgeEl = block.querySelector('.remove-countdown');
-          if (badgeEl && remain > 0) {
-            badgeEl.textContent = remain;
-          }
-          
-          if (holdTime >= 5000) {
-            // Deleted
-            block.classList.remove('fc-removing');
-            if (badgeEl) badgeEl.remove();
-              
-            // pop out to random position within margins
-            const cx = window.innerWidth / 2;
-            const cy = window.innerHeight / 2;
-            let dx = 350 + Math.random() * 250;
-            let dy = 200 + Math.random() * 150;
-            if (Math.random() > 0.5) dx = -dx;
-            if (Math.random() > 0.5) dy = -dy;
-
-            const marginW = 120;
-            const marginH = 120;
-            let rx = cx + dx;
-            let ry = cy + dy;
-            if (rx < marginW) rx = marginW;
-            if (rx > window.innerWidth - marginW) rx = window.innerWidth - marginW;
-            if (ry < marginH) ry = marginH;
-            if (ry > window.innerHeight - marginH) ry = window.innerHeight - marginH;
-
-            block.style.left = rx + 'px';
-            block.style.top = ry + 'px';
-            
-            this.sound.playTapNegative();
-            this.flowTutorialState = 'idle';
-            this.flowTutorialDelStart = 0;
-            this.flowTutorialHasDeleted = true;
-
-            if (this.dom.flowTutorialText) {
-              this.dom.flowTutorialText.innerHTML = `วิธีการเล่น<br><span style="font-size:15px; color:rgba(255,255,255,0.7); font-weight:400;">ถ้าพร้อมเล่นเกมแล้ว หยิบบล็อคคำสั่งมาใส่กล่องเพื่อเริ่มเกม</span>`;
-            }
-          }
-        }
-      } else {
-        this.flowTutorialDelStart = 0;
-        block.classList.remove('fc-removing');
-        const badgeEl = block.querySelector('.remove-countdown');
-        if (badgeEl) badgeEl.remove();
-      }
-      return;
-    }
-
-    if (this.flowTutorialState === 'placed') return;
-
-    const bx = parseFloat(block.style.left) || 0;
-    const by = parseFloat(block.style.top) || 0;
-
-    const dzRect = dropzone.getBoundingClientRect();
-    const dzCx = dzRect.left + dzRect.width / 2;
-    const dzCy = dzRect.top + dzRect.height / 2;
-
-    // Check if a pinching/fist cursor is near block (grab)
-    if (this.flowTutorialState === 'idle') {
-      let grabbing = cursors.filter(c => (c.isPinching || c.isFist) && Math.hypot(c.x - bx, c.y - by) < 150);
-      if (grabbing.length >= 1) {
-        this.flowTutorialState = 'grabbed';
-        block.classList.add('grabbed');
-        this.sound.playTapPositive(1);
-      }
-    } else if (this.flowTutorialState === 'grabbed') {
-      // Follow average cursor of all grabbing cursors near block
-      let grabbing = cursors.filter(c => (c.isPinching || c.isFist) && Math.hypot(c.x - bx, c.y - by) < 200);
-      if (grabbing.length === 0) {
-        this.flowTutorialState = 'idle';
-        block.classList.remove('grabbed');
-        return;
-      }
-      const avg = grabbing.reduce((acc, c) => ({x: acc.x + c.x/grabbing.length, y: acc.y + c.y/grabbing.length}), {x:0,y:0});
-      block.style.left = avg.x + 'px';
-      block.style.top = avg.y + 'px';
-      // Check drop on dropzone
-      if (Math.hypot(avg.x - dzCx, avg.y - dzCy) < 80) {
-        this.flowTutorialState = 'placed';
-        block.classList.remove('grabbed');
-        block.style.left = dzCx + 'px';
-        block.style.top = dzCy + 'px';
-        this.sound.playTapPositive(3);
-        
-        if (this.flowTutorialHasDeleted) {
-          // After placing, countdown 5 seconds
-          this.flowGamePhase = 'countdown';
-          this.flowCountdownStartTime = performance.now();
-          this.dom.flowTutorialOverlay.classList.remove('active');
-          this.dom.flowCountdownOverlay.classList.add('active');
-          this.dom.flowCountdownNum.textContent = '5';
-        } else {
-          // Tell user to delete
-          if (this.dom.flowTutorialText) {
-            this.dom.flowTutorialText.innerHTML = `วิธีการเล่น<br><span style="font-size:15px; color:rgba(255,255,255,0.7); font-weight:400;">กำมือที่บล็อคค้างไว้ 5 วินาที เพื่อแก้ไขการวาง</span>`;
-          }
-        }
-      }
-    }
-  }
-
-  // Create flowchart block DOM element
-  _createFlowBlock(id, step, x, y, scaleFactor = 1) {
-    const el = document.createElement('div');
-    el.id = 'flow_block_' + id;
-    el.className = 'fc-block-floating';
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.dataset.blockId = id;
-    el.style.setProperty('--scale', scaleFactor);
-
-    let inner;
-    if (step.shape === 'terminal') {
-      inner = document.createElement('div');
-      inner.className = 'fc-terminal';
-      inner.textContent = step.label;
-    } else if (step.shape === 'process') {
-      inner = document.createElement('div');
-      inner.className = 'fc-process';
-      inner.textContent = step.label;
-    } else if (step.shape === 'decision') {
-      // Diamond wrapper
-      const wrap = document.createElement('div');
-      wrap.className = 'fc-decision-wrap';
-      const diamond = document.createElement('div');
-      diamond.className = 'fc-decision';
-      const span = document.createElement('span');
-      span.textContent = step.label;
-      diamond.appendChild(span);
-      wrap.appendChild(diamond);
-      inner = wrap;
-    } else if (step.shape === 'io') {
-      inner = document.createElement('div');
-      inner.className = 'fc-io';
-      const span = document.createElement('span');
-      span.textContent = step.label;
-      inner.appendChild(span);
-    } else if (step.shape === 'connector') {
-      inner = document.createElement('div');
-      inner.className = 'fc-connector';
-      inner.textContent = step.label;
-    } else {
-      inner = document.createElement('div');
-      inner.className = 'fc-process';
-      inner.textContent = step.label;
-    }
-    el.appendChild(inner);
-    return el;
-  }
-
-  // Create drop slot DOM element
-  _createFlowSlot(idx, scaleFactor = 1) {
-    const el = document.createElement('div');
-    el.className = 'fc-slot';
-    el.id = 'flow_slot_' + idx;
-    el.style.width = (180 * scaleFactor) + 'px';
-    el.style.height = (80 * scaleFactor) + 'px';
-
-    const num = document.createElement('div');
-    num.className = 'slot-num';
-    num.textContent = (idx + 1);
-    num.style.fontSize = (10 * scaleFactor) + 'px';
-    num.style.padding = `${2 * scaleFactor}px ${6 * scaleFactor}px`;
-    num.style.borderRadius = (6 * scaleFactor) + 'px';
-    num.style.top = (-12 * scaleFactor) + 'px';
-
-    const lbl = document.createElement('span');
-    lbl.className = 'slot-label';
-    lbl.textContent = 'หยิบวางจุดนี้';
-    lbl.style.fontSize = (12 * scaleFactor) + 'px';
-
-    el.appendChild(num);
-    el.appendChild(lbl);
-    return el;
-  }
-
-  _spawnFlowQuestion() {
-    if (this.flowQuestionIndex >= this.flowCurrentQuestions.length) {
-      this._endFlowGame();
-      return;
-    }
-
-    const q = this.flowCurrentQuestions[this.flowQuestionIndex];
-    this.dom.flowQuestionCount.textContent = `ข้อ ${this.flowQuestionIndex + 1} / ${this.flowCurrentQuestions.length}`;
-    this.dom.osuPlayfield.innerHTML = '';
-    this.flowBlocks = [];
-    this.flowSlots = [];
-    this.flowGrabbedBlock = null;
-    this.flowIsHoveringSubmit = false;
-    this.flowSubmitHoldStart = 0;
-    if (this.dom.flowSubmitContainer) { this.dom.flowSubmitContainer.innerHTML = ''; this.dom.flowSubmitContainer.style.display = 'none'; }
-
-    // Display question title
-    const titleEl = document.createElement('div');
-    titleEl.style.cssText = `position:absolute; top:100px; left:20px; z-index:15; 
-      background:rgba(0,0,0,0.7); padding:10px 24px; border-radius:12px; border:1px solid rgba(74,222,128,0.4);
-      font-size:18px; font-weight:700; color:white; pointer-events:none;`;
-    titleEl.textContent = q.title;
-    this.dom.osuPlayfield.appendChild(titleEl);
-
-    const steps = q.steps;
-    const layout = q.layout;
-    
-    // Resolve scale factor: default 1. Negative numbers represent reduction (e.g. -0.2 becomes 0.8)
-    let scaleFactor = 1;
-    if (typeof q.scale === 'number') {
-      if (q.scale < 0) {
-        scaleFactor = 1 + q.scale;
-      } else {
-        scaleFactor = q.scale;
-      }
-    }
-    
-    // Resolve split index and check if it splits the layout
-    const noSplit = q.noConnector || q.noSplit || false;
-    const splitIdx = noSplit ? layout.length : (typeof q.splitIdx === 'number' ? q.splitIdx : (layout.length > 5 ? Math.ceil(layout.length / 2) : layout.length));
-    const isLong = !noSplit && (splitIdx < layout.length);
-    
-    // Main wrapper for columns
-    const mainWrapper = document.createElement('div');
-    mainWrapper.id = 'fc-slots-container';
-    mainWrapper.className = 'fc-slots-container';
-    mainWrapper.style.cssText = 'display:flex; flex-direction:row; justify-content:center; gap:150px; align-items:flex-start; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:10; pointer-events:all;';
-
-    const col1 = document.createElement('div');
-    col1.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:12px;';
-    
-    const col2 = document.createElement('div');
-    col2.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:12px;';
-
-    const createConnectorBlock = () => {
-      const cWrap = document.createElement('div');
-      cWrap.style.cssText = 'display:flex; justify-content:center; padding:10px;';
-      const cInner = document.createElement('div');
-      cInner.className = 'fc-connector';
-      cInner.style.cssText = 'width:50px; height:50px; font-size:24px; border-width:3px;';
-      cInner.textContent = 'A';
-      cWrap.appendChild(cInner);
-      return cWrap;
-    };
-
-    const createArrow = () => {
-      const arrow = document.createElement('div');
-      arrow.style.cssText = 'color:rgba(74,222,128,0.6); font-size:24px; font-weight:900; margin:-8px 0;';
-      arrow.textContent = '↓';
-      return arrow;
-    };
-
-    layout.forEach((row, rowIdx) => {
-      const targetCol = rowIdx < splitIdx ? col1 : col2;
-
-      // Add arrow before block (unless it's the very first block in col1, or very first block in col2 AND not after connector)
-      if (rowIdx > 0 && rowIdx !== splitIdx) {
-        targetCol.appendChild(createArrow());
-      }
-
-      // Prepend Connector A if it's the start of the second column
-      if (isLong && rowIdx === splitIdx) {
-        targetCol.appendChild(createConnectorBlock());
-        targetCol.appendChild(createArrow());
-      }
-
-      if (row.length === 1) {
-        // Single slot
-        const item = row[0];
-        const idx = typeof item === 'number' ? item : item.idx;
-        const slotEl = this._createFlowSlot(idx, scaleFactor);
-        if (typeof item === 'object' && item.lbl) {
-          const wrapper = document.createElement('div');
-          wrapper.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:4px;';
-          const lbl = document.createElement('div');
-          lbl.style.cssText = 'color:#4ade80; font-weight:bold; font-size:14px;';
-          lbl.textContent = item.lbl;
-          wrapper.appendChild(lbl);
-          wrapper.appendChild(slotEl);
-          targetCol.appendChild(wrapper);
-        } else {
-          targetCol.appendChild(slotEl);
-        }
-        this.flowSlots.push({ idx, el: slotEl, filled: false, blockId: null });
-      } else {
-        // Multi-column row (Branching)
-        const rowContainer = document.createElement('div');
-        rowContainer.style.cssText = 'display:flex; gap:60px; justify-content:center; align-items:flex-start;';
-        row.forEach((item) => {
-          const idx = typeof item === 'number' ? item : item.idx;
-          const slotEl = this._createFlowSlot(idx, scaleFactor);
-          const wrapper = document.createElement('div');
-          wrapper.style.cssText = 'display:flex; flex-direction:column; align-items:center; gap:8px;';
-          
-          // Branch lines
-          const branchLine = document.createElement('div');
-          branchLine.style.cssText = 'color:rgba(74,222,128,0.6); font-size:24px; font-weight:900; margin:-12px 0 0 0;';
-          branchLine.textContent = '↓';
-          wrapper.appendChild(branchLine);
-          
-          if (typeof item === 'object' && item.lbl) {
-            const lbl = document.createElement('div');
-            lbl.style.cssText = 'color:#4ade80; font-weight:bold; font-size:16px; background:rgba(0,0,0,0.5); padding:2px 10px; border-radius:10px; border:1px solid #4ade80; z-index:5;';
-            lbl.textContent = item.lbl;
-            wrapper.appendChild(lbl);
-          }
-          wrapper.appendChild(slotEl);
-          rowContainer.appendChild(wrapper);
-          this.flowSlots.push({ idx, el: slotEl, filled: false, blockId: null });
-        });
-        targetCol.appendChild(rowContainer);
-      }
-
-      // Append Connector A if it's the end of the first column
-      if (isLong && rowIdx === splitIdx - 1) {
-        targetCol.appendChild(createArrow());
-        targetCol.appendChild(createConnectorBlock());
-      }
-    });
-
-    mainWrapper.appendChild(col1);
-    if (isLong) mainWrapper.appendChild(col2);
-    this.dom.osuPlayfield.appendChild(mainWrapper);
-
-    // Shuffle steps for floating blocks
-    const shuffled = steps.map((s, i) => ({...s, origIdx: i})).sort(() => Math.random() - 0.5);
-
-    // Random positions avoiding center column and margin bounds
-    const marginX = this.game.margins.horizontal ?? 90;
-    const marginTop = this.game.margins.top ?? 75;
-    const marginBot = this.game.margins.bottom ?? 60;
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const centerX = W / 2;
-    const avoidPoints = [];
-
-    shuffled.forEach((step, i) => {
-      let x, y, tries = 0;
-      do {
-        // Prefer left or right side, avoid center 200px band and margins
-        const side = Math.random() > 0.5 ? 1 : -1;
-        x = centerX + side * (180 + Math.random() * (W/2 - marginX - 200));
-        y = marginTop + 80 + Math.random() * (H - marginTop - marginBot - 200);
-        x = Math.min(W - marginX - 80, Math.max(marginX + 80, x));
-        y = Math.min(H - marginBot - 60, Math.max(marginTop + 60, y));
-        tries++;
-      } while (tries < 100 && avoidPoints.some(p => Math.hypot(p.x - x, p.y - y) < 130));
-
-      avoidPoints.push({x, y});
-      const id = i;
-      const blockEl = this._createFlowBlock(id, step, x, y, scaleFactor);
-      this.dom.osuPlayfield.appendChild(blockEl);
-      this.flowBlocks.push({ id, el: blockEl, step, origIdx: step.origIdx, x, y, grabbed: false, slotIdx: null, scaleFactor });
-    });
-
-    this.flowGamePhase = 'play';
-  }
-
-  _handleFlowPlay(cursors, now) {
-    // Check all slots filled
-    const allFilled = this.flowSlots.every(s => s.filled);
-
-    if (allFilled && this.dom.flowSubmitContainer.style.display === 'none') {
-      // Show submit circle
-      this._showFlowSubmitCircle();
-      this.flowGamePhase = 'submit_hold';
-      return;
-    }
-
-    // Drag logic: grab block with grab when within range
-    // Release when no grab cursors near block OR when placed on slot
-    const GRAB_RADIUS = 150;
-    const DROP_RADIUS = 100;
-
-    // Handle placed blocks removal (1s hold + 3s countdown)
-    if (!this.flowGrabbedBlock) {
-      let isRemovingAny = false;
-      for (const block of this.flowBlocks) {
-        if (block.removeHoldStart) { isRemovingAny = true; break; }
-      }
-
-      for (const block of this.flowBlocks) {
-        if (block.slotIdx !== null) {
-          // Find grabbing cursors near this placed block
-          let grabbing = cursors.filter(c => (c.isPinching || c.isFist) && Math.hypot(c.x - block.x, c.y - block.y) < GRAB_RADIUS);
-          if (grabbing.length >= 1) {
-            if (!block.removeHoldStart && isRemovingAny) {
-              continue; // Only allow one block to be removed at a time
-            }
-
-            if (!block.removeHoldStart) {
-              block.removeHoldStart = now;
-              isRemovingAny = true;
-            }
-            
-            const elapsed = now - block.removeHoldStart;
-            
-            // After 1 second, start blinking and countdown
-            if (elapsed >= 1000) {
-              if (!block.el.classList.contains('fc-removing')) {
-                block.el.classList.add('fc-removing');
-                const badge = document.createElement('div');
-                badge.className = 'remove-countdown';
-                block.el.appendChild(badge);
-              }
-              const remain = Math.ceil((4000 - elapsed) / 1000);
-              const badgeEl = block.el.querySelector('.remove-countdown');
-              if (badgeEl && remain > 0) badgeEl.textContent = remain;
-            }
-            
-            if (elapsed > 4000) {
-              // Remove from slot
-              const slot = this.flowSlots.find(s => s.idx === block.slotIdx);
-              if (slot) {
-                slot.filled = false;
-                slot.blockId = null;
-                slot.el.classList.remove('filled');
-                const lbl = slot.el.querySelector('.slot-label');
-                if (lbl) lbl.style.display = 'block';
-              }
-              block.slotIdx = null;
-              block.removeHoldStart = 0;
-              block.el.classList.remove('fc-removing');
-              const badgeEl = block.el.querySelector('.remove-countdown');
-              if (badgeEl) badgeEl.remove();
-
-              // Teleport randomly
-              const marginX = this.game.margins.horizontal ?? 90;
-              const marginTop = this.game.margins.top ?? 75;
-              const marginBot = this.game.margins.bottom ?? 60;
-              const W = window.innerWidth;
-              const H = window.innerHeight;
-              const centerX = W / 2;
-              const side = Math.random() > 0.5 ? 1 : -1;
-              block.x = Math.min(W - marginX - 80, Math.max(marginX + 80, centerX + side * (180 + Math.random() * (W/2 - marginX - 200))));
-              block.y = Math.min(H - marginBot - 60, Math.max(marginTop + 60, marginTop + 80 + Math.random() * (H - marginTop - marginBot - 200)));
-              block.el.style.left = block.x + 'px';
-              block.el.style.top = block.y + 'px';
-              block.el.style.transform = '';
-              block.el.style.zIndex = '10';
-              this.sound.playTapNegative(2); // Provide negative/removed sound
-              isRemovingAny = false;
-            }
-          } else {
-            if (block.removeHoldStart) {
-              block.removeHoldStart = 0;
-              block.el.classList.remove('fc-removing');
-              const badgeEl = block.el.querySelector('.remove-countdown');
-              if (badgeEl) badgeEl.remove();
-            }
-          }
-        }
-      }
-    }
-
-    if (!this.flowGrabbedBlock) {
-      // Try to grab with pinch/fist
-      for (const block of this.flowBlocks) {
-        if (block.slotIdx !== null) continue; // already placed
-        let grabbing = cursors.filter(c => (c.isPinching || c.isFist) && Math.hypot(c.x - block.x, c.y - block.y) < GRAB_RADIUS);
-        if (grabbing.length >= 1) {
-          this.flowGrabbedBlock = block;
-          block.grabbed = true;
-          block.el.classList.add('grabbed');
-          this.sound.playTapPositive(1);
-          break;
-        }
-      }
-    } else {
-      // Move grabbed block with average of grabbing cursors
-      const block = this.flowGrabbedBlock;
-      let grabbing = cursors.filter(c => (c.isPinching || c.isFist) && Math.hypot(c.x - block.x, c.y - block.y) < GRAB_RADIUS * 1.5);
-      
-      // If hands moved away, drop it
-      if (grabbing.length < 1) {
-        block.grabbed = false;
-        block.el.classList.remove('grabbed');
-        this.flowGrabbedBlock = null;
-        
-        // Check if dropped on an empty slot
-        let closestSlot = null;
-        let minDistance = DROP_RADIUS;
-        
-        for (const slot of this.flowSlots) {
-          if (slot.filled) continue;
-          const slotEl = slot.el;
-          const rect = slotEl.getBoundingClientRect();
-          const slotCx = rect.left + rect.width / 2;
-          const slotCy = rect.top + rect.height / 2;
-
-          const dist = Math.hypot(block.x - slotCx, block.y - slotCy);
-          if (dist < minDistance) {
-            minDistance = dist;
-            closestSlot = { slot, slotCx, slotCy };
-          }
-        }
-
-        if (closestSlot) {
-          const { slot, slotCx, slotCy } = closestSlot;
-          // Drop here
-          block.slotIdx = slot.idx;
-          slot.filled = true;
-          slot.blockId = block.id;
-
-          // Place block inside slot visually
-          block.x = slotCx;
-          block.y = slotCy;
-          block.el.style.left = slotCx + 'px';
-          block.el.style.top = slotCy + 'px';
-          block.el.style.transform = 'translate(-50%, -50%) scale(calc(var(--scale, 1) * 0.85))';
-          block.el.style.zIndex = '12';
-
-          // Update slot UI
-          slot.el.classList.add('filled');
-          const lbl = slot.el.querySelector('.slot-label');
-          if (lbl) lbl.style.display = 'none';
-
-          this.sound.playTapPositive(1);
-        } else {
-          block.el.style.zIndex = '10';
-        }
-        return;
-      }
-
-      const avg = grabbing.reduce((acc, c) => ({x: acc.x + c.x/grabbing.length, y: acc.y + c.y/grabbing.length}), {x:0,y:0});
-
-      block.x = avg.x;
-      block.y = avg.y;
-      block.el.style.left = avg.x + 'px';
-      block.el.style.top = avg.y + 'px';
-    }
-  }
-
-  _showFlowSubmitCircle() {
-    const marginX = this.game.margins.horizontal ?? 90;
-    const marginY = this.game.margins.bottom ?? 60;
-    const sx = window.innerWidth - marginX - 60;
-    const sy = window.innerHeight - marginY - 60;
-    this.flowSubmitX = sx;
-    this.flowSubmitY = sy;
-
-    if (!this.dom.flowSubmitContainer) return;
-    this.dom.flowSubmitContainer.style.display = 'block';
-    this.dom.flowSubmitContainer.className = 'absolute inset-0 pointer-events-none z-50';
-    this.dom.flowSubmitContainer.innerHTML = `
-      <div id="flow-submit-circle" class="osu-circle" style="left:${sx}px; top:${sy}px;">
-        <div class="circle-body flow-body flex items-center justify-center text-white font-bold pointer-events-none" style="width:80px; height:80px; font-size:16px; z-index:10; text-align:center;">ส่ง</div>
-        <div id="flow-submit-progress" class="absolute rounded-full border-4 border-white opacity-60 pointer-events-none" style="inset:0; z-index:15; clip-path: polygon(50% 50%, 50% 0%, 50% 0%);"></div>
-      </div>
-    `;
-  }
-
-  _handleFlowSubmitHold(cursors, now) {
-    const sx = this.flowSubmitX;
-    const sy = this.flowSubmitY;
-
-    let isHovering = cursors.some(c => Math.hypot(c.x - sx, c.y - sy) < 55);
-
-    if (isHovering) {
-      if (!this.flowIsHoveringSubmit) {
-        this.flowIsHoveringSubmit = true;
-        this.flowSubmitHoldStart = now;
-      }
-      const holdTime = now - this.flowSubmitHoldStart;
-      const progress = Math.min(1, holdTime / 3000);
-      const p = document.getElementById('flow-submit-progress');
-      if (p) {
-        const deg = progress * 360;
-        if (deg <= 45) p.style.clipPath = `polygon(50% 50%, 50% 0%, ${50 + Math.tan(deg*Math.PI/180)*50}% 0%)`;
-        else if (deg <= 135) p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% ${50 + Math.tan((deg-90)*Math.PI/180)*50}%)`;
-        else if (deg <= 225) p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, ${50 - Math.tan((deg-180)*Math.PI/180)*50}% 100%)`;
-        else if (deg <= 315) p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 0% 100%, 0% ${50 - Math.tan((deg-270)*Math.PI/180)*50}%)`;
-        else p.style.clipPath = `polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${50 + Math.tan((deg-360)*Math.PI/180)*50}% 0%)`;
-      }
-      if (holdTime >= 3000) {
-        this.flowIsHoveringSubmit = false;
-        this.flowGamePhase = 'checking';
-        if (this.dom.flowSubmitContainer) { this.dom.flowSubmitContainer.innerHTML = ''; this.dom.flowSubmitContainer.style.display = 'none'; }
-        this._checkFlowAnswers();
-      }
-    } else {
-      if (this.flowIsHoveringSubmit) {
-        this.flowIsHoveringSubmit = false;
-        const p = document.getElementById('flow-submit-progress');
-        if (p) p.style.clipPath = `polygon(50% 50%, 50% 0%, 50% 0%)`;
-      }
-    }
-  }
-
-  _checkFlowAnswers() {
-    const q = this.flowCurrentQuestions[this.flowQuestionIndex];
-    const steps = q.steps;
-
-    // Build answer array: what origIdx is placed in each slot?
-    // flowSlots[i].blockId -> flowBlocks[blockId].origIdx
-    let score = 0;
-    const results = [];
-
-    steps.forEach((correctStep, slotIdx) => {
-      const slot = this.flowSlots[slotIdx];
-      let placedBlock = null;
-      if (slot.filled && slot.blockId !== null) {
-        placedBlock = this.flowBlocks.find(b => b.id === slot.blockId);
-      }
-      const isCorrect = placedBlock && placedBlock.origIdx === slotIdx;
-      if (isCorrect) score += this.flowSettings.score;
-      results.push({ slotIdx, isCorrect, block: placedBlock, correctLabel: correctStep.label });
-    });
-
-    // Animate results step by step
-    let delay = 0;
-    results.forEach((res, i) => {
-      const stepDuration = res.isCorrect ? 600 : 1200; // show duration
-      const stepWait = res.isCorrect ? 1000 : 1600;    // delay before next step
-
-      setTimeout(() => {
-        const popup = document.createElement('div');
-        popup.className = `fc-result-popup ${res.isCorrect ? 'correct' : 'wrong'}`;
-        if (res.isCorrect) {
-          popup.textContent = `✅ ข้อ ${res.slotIdx + 1} ถูกต้อง! +${this.flowSettings.score}`;
-          this.sound.playTapPositive(3);
-        } else {
-          popup.innerHTML = `❌ ข้อ ${res.slotIdx + 1} ผิด!<br><span style="font-size:16px;">(ที่ถูกคือ: ${res.correctLabel})</span>`;
-          try { const w = new Audio('sound/wrong.mp3'); w.volume = 0.7; w.play().catch(()=>{}); } catch(e){}
-        }
-        document.body.appendChild(popup);
-        setTimeout(() => {
-          popup.style.opacity = '0';
-          popup.style.transition = 'opacity 0.4s';
-          setTimeout(() => popup.remove(), 400);
-        }, stepDuration);
-      }, delay);
-      
-      delay += stepWait;
-    });
-
-    // After all results shown, move to next question
-    setTimeout(() => {
-      this.flowGameScore += score;
-      if (this.dom.flowScoreDisplay) this.dom.flowScoreDisplay.textContent = this.flowGameScore;
-      if (this.dom.flowScoreLabel) {
-        this.dom.flowScoreLabel.textContent = `+${score} คะแนน`;
-      }
-      this.flowQuestionIndex++;
-      setTimeout(() => {
-        this.flowGamePhase = 'play';
-        this._spawnFlowQuestion();
-      }, 800);
-    }, delay + 200);
-  }
-
-  _endFlowGame() {
-    this.flowGameActive = false;
-    this.flowGamePhase = 'none';
-    this._hideAllFlowOverlays();
-    if (this.dom.flowPlayHud) this.dom.flowPlayHud.classList.remove('active');
-    if (this.dom.flowSubmitContainer) { this.dom.flowSubmitContainer.innerHTML = ''; this.dom.flowSubmitContainer.style.display = 'none'; }
-    this.dom.osuPlayfield.innerHTML = '';
-    this.game.deactivateFreeze();
-
-    if (this.flowGameScore > 0) {
-      this.game.score += this.flowGameScore;
-      this._spawnScorePopup(window.innerWidth/2, window.innerHeight/2, {
-        score: this.flowGameScore,
-        label: `ผังงาน! +${this.flowGameScore}`,
-        type: 'positive'
-      });
     }
     this.lastRenderedTime = -1;
     this.lastRenderedScore = -1;

@@ -1602,6 +1602,8 @@ class App {
         this.mathCircles = [];
         this.sound.playMiss();
         this._spawnScorePopup(window.innerWidth / 2, window.innerHeight / 2, { score: 0, label: 'หมดเวลา!', type: 'negative' });
+        this._showMathReveal(this.mathTargetValue);
+        this._triggerErrorEffect();
         this.mathGamePhase = 'cooldown';
         this.mathCooldownStartTime = performance.now();
         return;
@@ -1615,10 +1617,35 @@ class App {
       const elapsed = now - this.mathCooldownStartTime;
       if (elapsed >= 3000) {
         this.mathGamePhase = 'play';
+        const existingReveal = document.getElementById('math-reveal-overlay');
+        if (existingReveal) existingReveal.remove();
         this._nextMathQuestion(false);
       }
       return;
     }
+  }
+
+  _showMathReveal(correctValue) {
+    const reveal = document.createElement('div');
+    reveal.id = 'math-reveal-overlay';
+    reveal.className = 'absolute inset-0 flex items-center justify-center pointer-events-none z-50';
+    reveal.innerHTML = `
+      <div class="glass p-8 rounded-2xl flex flex-col items-center justify-center animate-fade-in" style="border: 4px solid #facc15; box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);">
+        <span class="text-white/80 text-xl font-bold mb-2">เฉลย</span>
+        <span class="text-yellow-400 font-black" style="font-size: 6rem; line-height: 1; text-shadow: 0 0 20px rgba(250,204,21,0.5);">${correctValue}</span>
+      </div>
+    `;
+    this.dom.osuPlayfield.appendChild(reveal);
+  }
+  
+  _triggerErrorEffect() {
+    if (this.sound && this.sound.playWrongMiniGame) this.sound.playWrongMiniGame();
+    this.dom.osuPlayfield.classList.remove('shake-error', 'flash-red');
+    void this.dom.osuPlayfield.offsetWidth;
+    this.dom.osuPlayfield.classList.add('shake-error', 'flash-red');
+    setTimeout(() => {
+      this.dom.osuPlayfield.classList.remove('shake-error', 'flash-red');
+    }, 500);
   }
 
   _spawnMathSelection() {
@@ -1734,6 +1761,8 @@ class App {
         this._spawnScorePopup(cursor.x, cursor.y, { score: 0, label: 'ผิด!', type: 'negative' });
         this.dom.mathScoreLabel.textContent = `พลาด!`;
         this.dom.mathScoreLabel.style.color = '#ef4444';
+        this._showMathReveal(this.mathTargetValue);
+        this._triggerErrorEffect();
       }
       
       this.dom.mathScoreLabel.classList.remove('opacity-0');
@@ -2626,6 +2655,7 @@ class App {
       });
 
       if (hitOccurred || remainMs <= 0) {
+        let waitTime = 1000;
         if (hitOccurred && hitAns.isCorrect) {
           const score = Math.max(1, Math.ceil(this.copySettings.score * progress));
           this.copyGameScore += score;
@@ -2640,16 +2670,13 @@ class App {
             el.style.opacity = '0';
           }
         } else {
+          waitTime = 3000;
           this._spawnCopyScoreLabel('ผิด/หมดเวลา!', false);
           this.sound.playTapNegative();
-          if (hitId) {
-            const el = document.getElementById(hitId);
-            if(el) {
-              el.classList.add('hit-wrong');
-              el.style.transform = 'translate(-50%, -50%) scale(0.5)';
-              el.style.opacity = '0';
-            }
-          }
+          
+          const q = this.copyCurrentQuestions[this.copyQuestionIndex];
+          this._showCopyReveal(q.correct);
+          this._triggerErrorEffect();
         }
         
         this.copyCircles.forEach(c => c.active = false);
@@ -2659,20 +2686,50 @@ class App {
           this.copyGamePhase = 'wait_next';
           setTimeout(() => {
             if(this.copyGameActive) {
+               const existingReveal = document.getElementById('copy-reveal-overlay');
+               if(existingReveal) existingReveal.remove();
                this._endCopyGame();
             }
-          }, 1000);
+          }, waitTime);
         } else {
           this.copyGamePhase = 'wait_next';
           setTimeout(() => {
             if(this.copyGameActive) {
+              const existingReveal = document.getElementById('copy-reveal-overlay');
+              if(existingReveal) existingReveal.remove();
               this.copyGamePhase = 'play';
               this._setupCopyQuestion();
             }
-          }, 1000);
+          }, waitTime);
         }
       }
     }
+  }
+
+  _showCopyReveal(correctArr) {
+    this.dom.osuPlayfield.innerHTML = '';
+    const reveal = document.createElement('div');
+    reveal.id = 'copy-reveal-overlay';
+    reveal.className = 'absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-50 animate-fade-in';
+    
+    let imagesHtml = '';
+    if (Array.isArray(correctArr)) {
+      correctArr.forEach(c => {
+        imagesHtml += `<img src="icon/CC/${c}.png" class="w-32 h-32 object-contain drop-shadow-xl" style="filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));">`;
+      });
+    } else {
+      imagesHtml = `<img src="icon/CC/${correctArr}.png" class="w-40 h-40 object-contain drop-shadow-xl" style="filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));">`;
+    }
+
+    reveal.innerHTML = `
+      <div class="glass p-6 rounded-3xl flex flex-col items-center justify-center" style="border: 4px solid #4ade80; box-shadow: 0 0 40px rgba(74, 222, 128, 0.4); max-width: 80%;">
+        <span class="text-green-400 text-3xl font-black mb-4" style="text-shadow: 0 0 10px rgba(74,222,128,0.5);">คำตอบที่ถูกคือ</span>
+        <div class="flex gap-4">
+          ${imagesHtml}
+        </div>
+      </div>
+    `;
+    this.dom.osuPlayfield.appendChild(reveal);
   }
 
   _spawnCopyScoreLabel(text, isCorrect) {
