@@ -88,16 +88,23 @@ export class OsuGame {
   updateCircles(deltaTime) {
     if (!this.active || this.isFrozen) return;
     
+    // Clamp dt to prevent teleporting on frame drops (max ~3 frames at 60fps)
+    const dt = Math.min(deltaTime, 50) / 10;
+    
+    // Cache viewport dimensions to avoid layout thrashing
+    const vw = this._cachedVW || (this._cachedVW = window.innerWidth);
+    const vh = this._cachedVH || (this._cachedVH = window.innerHeight);
+    
     const moveCircle = (circle) => {
       if (circle && circle.active && circle.isMoving) {
-        circle.x += circle.vx * (deltaTime / 10);
-        circle.y += circle.vy * (deltaTime / 10);
+        circle.x += circle.vx * dt;
+        circle.y += circle.vy * dt;
         
         // Bounce off bounds
         const minX = this.margins.horizontal;
-        const maxX = window.innerWidth - this.margins.horizontal;
+        const maxX = vw - this.margins.horizontal;
         const minY = this.margins.top;
-        const maxY = window.innerHeight - this.margins.bottom;
+        const maxY = vh - this.margins.bottom;
 
         if (circle.x < minX) { circle.x = minX; circle.vx *= -1; }
         if (circle.x > maxX) { circle.x = maxX; circle.vx *= -1; }

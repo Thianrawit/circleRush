@@ -229,6 +229,11 @@ class App {
       screenSettingsGraphics: document.getElementById('screen-settings-graphics'),
       btnHubGraphics: document.getElementById('btn-hub-graphics'),
       btnBackGraphics: document.getElementById('btn-back-graphics'),
+      btnBrowserGuide: document.getElementById('btn-browser-guide'),
+      screenBrowserGuide: document.getElementById('screen-browser-guide'),
+      btnBackFromGuide: document.getElementById('btn-back-from-guide'),
+      browserDetectedText: document.getElementById('browser-detected-text'),
+      browserGuideContent: document.getElementById('browser-guide-content'),
       gfxCamRes: document.getElementById('gfx-cam-res'),
       gfxCanvasScale: document.getElementById('gfx-canvas-scale'),
       gfxDetectFps: document.getElementById('gfx-detect-fps'),
@@ -463,14 +468,14 @@ class App {
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
         } else if (preset === 'medium') {
           btn.classList.add('border-cyan-400', 'bg-cyan-400/15');
-          if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
+          if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '640';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '50';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '33';
           if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
         } else if (preset === 'low') {
           btn.classList.add('border-orange-400', 'bg-orange-400/15');
-          if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
+          if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '320';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '0';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '66';
           if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = false;
@@ -495,6 +500,53 @@ class App {
       this._stopCameraPreview();
       saveAndBackToHub();
     });
+
+    if(this.dom.btnBrowserGuide) {
+      this.dom.btnBrowserGuide.addEventListener('click', () => {
+        this.sound.playTick();
+        const userAgent = navigator.userAgent;
+        let browser = "Unknown";
+        
+        if (userAgent.match(/edg/i)) browser = "Edge";
+        else if (userAgent.match(/opr\//i)) browser = "Opera";
+        else if (userAgent.match(/chrome|chromium|crios/i)) browser = "Chrome";
+        else if (userAgent.match(/firefox|fxios/i)) browser = "Firefox";
+        else if (userAgent.match(/safari/i)) browser = "Safari";
+
+        this.dom.browserDetectedText.innerHTML = `บราวเซอร์ของคุณคือ / Your browser is:<br><span class="text-2xl text-yellow-400">${browser}</span>`;
+        
+        let guideHtml = '';
+        if (browser === 'Edge') {
+          guideHtml = `<p class="font-bold text-red-300 text-base mb-3">Edge มักจะจำกัดการทำงานของเว็บด้วยโหมดประหยัดพลังงาน<br><span class="text-xs font-normal">Edge often limits performance with Efficiency mode</span></p>
+                       <ul class="list-none space-y-3 text-sm">
+                         <li class="flex items-start gap-2"><span class="text-yellow-400">1.</span> <div>ไปที่ <strong>ตั้งค่า (Settings) > ระบบและประสิทธิภาพ (System and performance)</strong><br><span class="text-xs opacity-70">Go to Settings > System and performance</span></div></li>
+                         <li class="flex items-start gap-2"><span class="text-yellow-400">2.</span> <div>ปิดการใช้งาน <strong>โหมดประสิทธิภาพการทำงาน (Efficiency mode)</strong><br><span class="text-xs opacity-70">Turn OFF Efficiency mode</span></div></li>
+                         <li class="flex items-start gap-2"><span class="text-yellow-400">3.</span> <div>เปิดใช้งาน <strong>ใช้การเร่งด้วยฮาร์ดแวร์เมื่อสามารถใช้ได้ (Use hardware acceleration)</strong><br><span class="text-xs opacity-70">Turn ON Hardware acceleration</span></div></li>
+                       </ul>`;
+        } else if (browser === 'Chrome') {
+          guideHtml = `<p class="font-bold text-green-400 text-base mb-3">Chrome เล่นได้ดีที่สุดแล้ว!<br><span class="text-xs font-normal">Chrome is highly recommended!</span></p>
+                       <p class="text-sm mb-2 opacity-90">แต่ถ้ายังกระตุก / If still lagging:</p>
+                       <ul class="list-none space-y-3 text-sm">
+                         <li class="flex items-start gap-2"><span class="text-yellow-400">1.</span> <div>ไปที่ <strong>ตั้งค่า (Settings) > ระบบ (System)</strong><br><span class="text-xs opacity-70">Go to Settings > System</span></div></li>
+                         <li class="flex items-start gap-2"><span class="text-yellow-400">2.</span> <div>เปิดใช้งาน <strong>ใช้การเร่งด้วยฮาร์ดแวร์เมื่อสามารถใช้ได้ (Use graphics acceleration)</strong><br><span class="text-xs opacity-70">Ensure Hardware acceleration is ON</span></div></li>
+                         <li class="flex items-start gap-2"><span class="text-yellow-400">3.</span> <div>ปรับระดับกราฟิกในเกม (ในเมนูก่อนหน้านี้) ให้เป็น <strong>ต่ำ (Low)</strong><br><span class="text-xs opacity-70">Lower in-game graphics preset</span></div></li>
+                       </ul>`;
+        } else {
+          guideHtml = `<p class="text-base text-yellow-200">เพื่อให้เล่นได้ลื่นไหล กรุณาตรวจสอบให้แน่ใจว่าบราวเซอร์ของคุณรองรับ WebGL และเปิดใช้งาน Hardware Acceleration แล้ว</p>
+                       <p class="text-sm mt-2 opacity-70">To ensure smooth gameplay, make sure your browser supports WebGL and Hardware Acceleration is enabled.</p>`;
+        }
+
+        this.dom.browserGuideContent.innerHTML = guideHtml;
+        this.showScreen('browser-guide');
+      });
+    }
+
+    if (this.dom.btnBackFromGuide) {
+      this.dom.btnBackFromGuide.addEventListener('click', () => {
+        this.sound.playTick();
+        this.showScreen('settings-graphics');
+      });
+    }
     this.dom.btnBackTest.addEventListener('click', () => {
       this.sound.playTick();
       this._cleanupEffects();
@@ -816,7 +868,7 @@ class App {
       window.history.pushState({ screen: name }, '', '#' + name);
     }
 
-    ['menu', 'calibration', 'game', 'result', 'history', 'settings', 'settings-hub', 'settings-effect', 'settings-hand', 'settings-camera', 'settings-graphics', 'test'].forEach(s => {
+    ['menu', 'calibration', 'game', 'result', 'history', 'settings', 'settings-hub', 'settings-effect', 'settings-hand', 'settings-camera', 'settings-graphics', 'test', 'browser-guide'].forEach(s => {
       document.getElementById(`screen-${s}`)?.classList.remove('active');
     });
     document.getElementById(`screen-${name}`)?.classList.add('active');
@@ -1039,9 +1091,28 @@ class App {
     const handCanvas = this.dom.handOverlayCanvas;
     const handCtx = handCanvas.getContext('2d');
     let lastShakeTime = 0;
+    let lastFrameTime = performance.now();
+    let cachedResult = null;
+    let cachedCursors = [];
 
-    const loop = () => {
-      if (this.currentScreen !== 'game') return;
+    // Cache viewport to avoid layout thrashing (Edge performance)
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    const onResize = () => {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+    };
+    window.addEventListener('resize', onResize);
+
+    const loop = (now) => {
+      if (this.currentScreen !== 'game') {
+        window.removeEventListener('resize', onResize);
+        return;
+      }
+
+      // Delta time
+      const dt = now - lastFrameTime;
+      lastFrameTime = now;
 
       // Draw camera (only resize if dimensions actually changed)
       const dprBase = window.devicePixelRatio > 1 ? 1.5 : 1;
@@ -1049,8 +1120,8 @@ class App {
       if (dprScale <= 0) dprScale = 0.1; // Prevent 0x0 canvas (black screen)
       const dpr = dprBase * dprScale;
       
-      const targetW = Math.floor(window.innerWidth * dpr);
-      const targetH = Math.floor(window.innerHeight * dpr);
+      const targetW = Math.floor(vw * dpr);
+      const targetH = Math.floor(vh * dpr);
       if (camCanvas.width !== targetW || camCanvas.height !== targetH) {
         camCanvas.width = targetW;
         camCanvas.height = targetH;
@@ -1063,15 +1134,18 @@ class App {
       this.camera.drawToCanvas(camCtx, camCanvas);
       handCtx.clearRect(0, 0, handCanvas.width, handCanvas.height);
 
-      // AI Detection
+      // AI Detection (throttled internally by hand-tracker.js detectionInterval)
       const result = this.handTracker.detect(video);
-      let cursors = [];
-      
       if (result) {
+        cachedResult = result;
         this.handTracker.drawSkeletons(handCtx, result, handCanvas.width, handCanvas.height, this.camera.isFrontCamera());
-        this.handTracker.updateCursors(result, window.innerWidth, window.innerHeight, this.camera.isFrontCamera());
-        cursors = this.handTracker.getActiveCursors();
+        this.handTracker.updateCursors(result, vw, vh, this.camera.isFrontCamera());
+        cachedCursors = this.handTracker.getActiveCursors();
+      } else if (cachedResult) {
+        // Reuse last skeleton draw & cursors for smooth rendering between detections
+        this.handTracker.drawSkeletons(handCtx, cachedResult, handCanvas.width, handCanvas.height, this.camera.isFrontCamera());
       }
+      const cursors = cachedCursors;
 
       // Render Cursors using translate3d for GPU acceleration (no reflows)
       const showCursors = this.handTracker.settings?.toggleCursors ?? true;
@@ -1128,7 +1202,7 @@ class App {
 
       // Update freeze state
       this.game.updateFreezeState(performance.now());
-      this.game.updateCircles(16.66);
+      this.game.updateCircles(dt);
 
       // Update frozen badge
       if (this.game.isFrozen) {
@@ -3185,7 +3259,7 @@ class App {
     this.flowTutorialHasDeleted = false;
     this.flowTutorialDelStart = 0;
     if (this.dom.flowTutorialText) {
-      this.dom.flowTutorialText.innerHTML = `วิธีการเล่น<br><span style="font-size:15px; color:rgba(255,255,255,0.7); font-weight:400;">ใช้ 2 นิ้ว (โป้งและชี้) หยิบที่บล็อคคำสั่ง<br>แล้วมาวางที่ ช่องคำตอบ</span>`;
+      this.dom.flowTutorialText.innerHTML = `วิธีการเล่น<br><span style="font-size:15px; color:rgba(255,255,255,0.7); font-weight:400;">กำมือเพื่อหยิบบล็อคคำสั่ง<br>แล้วมาวางที่ ช่องคำตอบ</span>`;
     }
     const block = this.dom.flowTutorialBlock;
     const dropzone = this.dom.flowTutorialDropzone;
