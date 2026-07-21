@@ -2314,17 +2314,7 @@ class App {
     this.dom.testEffCopy?.addEventListener('click', () => startTest('copy'));
     this.dom.testEffFlow?.addEventListener('click', () => startTest('flow'));
     this.dom.testEffJourney?.addEventListener('click', () => startTest('journey'));
-    this.dom.journeySkipBtn?.addEventListener('click', () => {
-      if (!this.journeyGameActive) return;
-      this.sound.playTick();
-      document.querySelectorAll('.journey-block').forEach(el => el.remove());
-      this.journeyLevel++;
-      if (this.journeyLevel > 5) {
-        this._endJourneyGame(this.journeyScore);
-      } else {
-        this._setupJourneyLevel();
-      }
-    });
+
 
     this.dom.btnExitTestGame.addEventListener('click', () => {
       this.sound.playTick();

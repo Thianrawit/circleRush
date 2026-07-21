@@ -2145,9 +2145,6 @@ body.no-animations * {
         <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider" id="journey-level-count">ด่าน 1 / 5</span>
         <div id="journey-score-display" class="game-score-display" style="font-size:24px; background:linear-gradient(135deg,#93c5fd,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">0</div>
       </div>
-      <button id="journey-skip-btn" class="glass px-3 py-2 text-xs font-bold text-white hover:bg-white/20 transition-all rounded-xl cursor-pointer pointer-events-auto shadow-lg border border-white/20">
-        ⏭️ ด่านถัดไป
-      </button>
     </div>
     <div class="mg-score-area">
       <div class="glass px-4 py-2 flex flex-col items-end w-[100px]">
@@ -4626,17 +4623,7 @@ class App {
     this.dom.testEffCopy?.addEventListener('click', () => startTest('copy'));
     this.dom.testEffFlow?.addEventListener('click', () => startTest('flow'));
     this.dom.testEffJourney?.addEventListener('click', () => startTest('journey'));
-    this.dom.journeySkipBtn?.addEventListener('click', () => {
-      if (!this.journeyGameActive) return;
-      this.sound.playTick();
-      document.querySelectorAll('.journey-block').forEach(el => el.remove());
-      this.journeyLevel++;
-      if (this.journeyLevel > 5) {
-        this._endJourneyGame(this.journeyScore);
-      } else {
-        this._setupJourneyLevel();
-      }
-    });
+
 
     this.dom.btnExitTestGame.addEventListener('click', () => {
       this.sound.playTick();
