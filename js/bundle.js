@@ -5880,7 +5880,7 @@ class App {
   }
 
   _spawnJourneyBlocks(now) {
-    if (now - this.journeyLastSpawn > 5000) {
+    if (now - this.journeyLastSpawn > 3000) {
       this.journeyLastSpawn = now;
 
       // Remove old journey blocks that are not grabbed and not placed
@@ -5951,39 +5951,53 @@ class App {
     const numSlots = this.journeyCurrentData.steps <= 5 ? 5 : 10;
     const slots = document.querySelectorAll('.journey-slot');
 
-    for (let c of cursors) {
-      if (!c.active) continue;
-
-      // 1. Check Start button hold (3 seconds)
-      const submitBtn = document.querySelector('.journey-start-btn');
-      if (submitBtn) {
-        const rect = submitBtn.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const dist = Math.hypot(c.x - centerX, c.y - centerY);
+    // 1. Check Start button hold (evaluate across ALL cursors)
+    let isStartHovered = false;
+    const submitBtn = document.querySelector('.journey-start-btn');
+    if (submitBtn) {
+      const rect = submitBtn.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      for (let c of cursors) {
+        if (c.active && Math.hypot(c.x - centerX, c.y - centerY) < 50) {
+          isStartHovered = true;
+          break;
+        }
+      }
+      
+      if (isStartHovered) {
+        this.journeyStartHoldTime += 16;
+        const prog = document.getElementById('journey-start-prog');
+        if (prog) {
+          const pct = Math.min(100, (this.journeyStartHoldTime / 1000) * 100);
+          prog.style.clipPath = `polygon(50% 50%, 50% 0, ${pct > 12.5 ? '100% 0,' : ''} ${pct > 37.5 ? '100% 100%,' : ''} ${pct > 62.5 ? '0 100%,' : ''} ${pct > 87.5 ? '0 0,' : ''} ${this._getPolygonPoint(pct)})`;
+        }
         
-        if (dist < 50) {
-          this.journeyStartHoldTime += 16;
+        if (this.journeyStartHoldTime >= 1000) {
+          this.journeyStartHoldTime = 0;
+          this._executeJourneyPath();
+          return;
+        }
+      } else {
+        if (this.journeyStartHoldTime > 0) {
+          this.journeyStartHoldTime = Math.max(0, this.journeyStartHoldTime - 32); // Smooth drop
           const prog = document.getElementById('journey-start-prog');
           if (prog) {
             const pct = Math.min(100, (this.journeyStartHoldTime / 1000) * 100);
-            prog.style.clipPath = `polygon(50% 50%, 50% 0, ${pct > 12.5 ? '100% 0,' : ''} ${pct > 37.5 ? '100% 100%,' : ''} ${pct > 62.5 ? '0 100%,' : ''} ${pct > 87.5 ? '0 0,' : ''} ${this._getPolygonPoint(pct)})`;
+            prog.style.clipPath = pct <= 0 ? `polygon(50% 50%, 50% 0, 50% 0, 50% 0, 50% 0, 50% 0, 50% 0)` : `polygon(50% 50%, 50% 0, ${pct > 12.5 ? '100% 0,' : ''} ${pct > 37.5 ? '100% 100%,' : ''} ${pct > 62.5 ? '0 100%,' : ''} ${pct > 87.5 ? '0 0,' : ''} ${this._getPolygonPoint(pct)})`;
           }
-          
-          if (this.journeyStartHoldTime >= 1000) {
-            this.journeyStartHoldTime = 0;
-            this._executeJourneyPath();
-            return;
-          }
-        } else {
-          this.journeyStartHoldTime = 0;
-          const prog = document.getElementById('journey-start-prog');
-          if (prog) prog.style.clipPath = `polygon(50% 50%, 50% 0, 50% 0, 50% 0, 50% 0, 50% 0, 50% 0)`;
         }
       }
+    }
 
-      // 2. Fist / Pinch over a filled slot to DELETE the block
-      if (c.isFist || c.isPinching) {
+    let layoutChanged = false;
+
+    for (let c of cursors) {
+      if (!c.active) continue;
+
+      // 2. Fist / Pinch over a filled slot to DELETE the block and shift left
+      if (!layoutChanged && (c.isFist || c.isPinching)) {
         for (let i = 0; i < slots.length; i++) {
           if (this.journeyState.answers[i]) {
             const sRect = slots[i].getBoundingClientRect();
@@ -5991,9 +6005,8 @@ class App {
             const sy = sRect.top + sRect.height / 2;
 
             if (Math.hypot(c.x - sx, c.y - sy) < 45) {
-              delete this.journeyState.answers[i];
-              slots[i].innerHTML = '';
-              slots[i].classList.remove('filled', 'active');
+              this.journeyState.answers.splice(i, 1); // Remove from array, shifting rest left
+              layoutChanged = true;
               this.sound.playTapNegative();
               break;
             }
@@ -6002,32 +6015,46 @@ class App {
       }
 
       // 3. Touch/Hover Direction Block to AUTO-FILL the next empty slot
-      for (let b of this.journeyBlocks) {
-        if (b.placedIndex !== -1) continue;
-        
-        const rect = b.el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        
-        if (Math.hypot(c.x - cx, c.y - cy) < 55) {
-          // Find first empty slot
-          let emptySlotIdx = -1;
-          for (let i = 0; i < numSlots; i++) {
-            if (!this.journeyState.answers[i]) {
-              emptySlotIdx = i;
+      if (!layoutChanged) {
+        for (let b of this.journeyBlocks) {
+          if (b.placedIndex !== -1) continue;
+          
+          const rect = b.el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          
+          if (Math.hypot(c.x - cx, c.y - cy) < 55) {
+            // Find first empty slot
+            let emptySlotIdx = -1;
+            for (let i = 0; i < numSlots; i++) {
+              if (!this.journeyState.answers[i]) {
+                emptySlotIdx = i;
+                break;
+              }
+            }
+
+            if (emptySlotIdx !== -1 && slots[emptySlotIdx]) {
+              this.journeyState.answers[emptySlotIdx] = b.dir;
+              b.el.remove();
+              b.placedIndex = emptySlotIdx;
+              layoutChanged = true;
+              this.sound.playTick();
               break;
             }
           }
+        }
+      }
+    }
 
-          if (emptySlotIdx !== -1 && slots[emptySlotIdx]) {
-            slots[emptySlotIdx].innerHTML = `<img src="icon/journey/${b.dir}.png" />`;
-            slots[emptySlotIdx].classList.add('filled');
-            this.journeyState.answers[emptySlotIdx] = b.dir;
-            b.el.remove();
-            b.placedIndex = emptySlotIdx;
-            this.sound.playTick();
-            break;
-          }
+    // Re-sync UI slots with the array
+    if (layoutChanged) {
+      for (let j = 0; j < slots.length; j++) {
+        if (this.journeyState.answers[j]) {
+          slots[j].innerHTML = `<img src="icon/journey/${this.journeyState.answers[j]}.png" />`;
+          slots[j].classList.add('filled');
+        } else {
+          slots[j].innerHTML = '';
+          slots[j].classList.remove('filled', 'active');
         }
       }
     }
