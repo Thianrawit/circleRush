@@ -6024,17 +6024,39 @@ class App {
         if (this.journeyDeleteHoverIdx !== -1 && slots[this.journeyDeleteHoverIdx]) {
            const oldImg = slots[this.journeyDeleteHoverIdx].querySelector('img');
            if (oldImg) oldImg.style.opacity = 1;
+           const oldTimer = slots[this.journeyDeleteHoverIdx].querySelector('.delete-timer');
+           if (oldTimer) oldTimer.remove();
         }
         this.journeyDeleteHoverIdx = hoveredDeleteIdx;
         this.journeyDeleteHoldTime = 0;
       }
       
       this.journeyDeleteHoldTime += 16;
+      
       const img = slots[hoveredDeleteIdx].querySelector('img');
       if (img) {
         const pct = Math.min(100, (this.journeyDeleteHoldTime / 3000) * 100);
         img.style.opacity = 1 - (pct / 100);
       }
+      
+      // Countdown timer overlay
+      let timerDiv = slots[hoveredDeleteIdx].querySelector('.delete-timer');
+      if (!timerDiv) {
+        timerDiv = document.createElement('div');
+        timerDiv.className = 'delete-timer';
+        timerDiv.style.position = 'absolute';
+        timerDiv.style.top = '50%';
+        timerDiv.style.left = '50%';
+        timerDiv.style.transform = 'translate(-50%, -50%)';
+        timerDiv.style.color = 'red';
+        timerDiv.style.fontSize = '32px';
+        timerDiv.style.fontWeight = '900';
+        timerDiv.style.pointerEvents = 'none';
+        timerDiv.style.textShadow = '2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 0px 0px 5px rgba(0,0,0,0.5)';
+        slots[hoveredDeleteIdx].appendChild(timerDiv);
+      }
+      const remainMs = 3000 - this.journeyDeleteHoldTime;
+      timerDiv.textContent = Math.ceil(remainMs / 1000);
       
       if (this.journeyDeleteHoldTime >= 3000) {
         this.journeyState.answers.splice(hoveredDeleteIdx, 1);
@@ -6052,8 +6074,21 @@ class App {
              const pct = Math.min(100, (this.journeyDeleteHoldTime / 3000) * 100);
              img.style.opacity = 1 - (pct / 100);
            }
+           const timerDiv = slots[this.journeyDeleteHoverIdx].querySelector('.delete-timer');
+           if (this.journeyDeleteHoldTime > 0) {
+             if (timerDiv) {
+               const remainMs = 3000 - this.journeyDeleteHoldTime;
+               timerDiv.textContent = Math.ceil(remainMs / 1000);
+             }
+           } else {
+             if (timerDiv) timerDiv.remove();
+           }
         }
       } else {
+        if (this.journeyDeleteHoverIdx !== -1 && slots[this.journeyDeleteHoverIdx]) {
+           const timerDiv = slots[this.journeyDeleteHoverIdx].querySelector('.delete-timer');
+           if (timerDiv) timerDiv.remove();
+        }
         this.journeyDeleteHoverIdx = -1;
       }
     }
