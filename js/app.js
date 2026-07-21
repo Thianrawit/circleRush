@@ -4425,13 +4425,13 @@ class App {
     const now = performance.now();
     this._spawnJourneyBlocks(now);
 
-    // Answer logic
-    let grabbedThisFrame = false;
+    const numSlots = this.journeyCurrentData.steps <= 5 ? 5 : 10;
+    const slots = document.querySelectorAll('.journey-slot');
 
     for (let c of cursors) {
       if (!c.active) continue;
 
-      // Check Start button hold
+      // 1. Check Start button hold (3 seconds)
       const submitBtn = document.querySelector('.journey-start-btn');
       if (submitBtn) {
         const rect = submitBtn.getBoundingClientRect();
@@ -4439,7 +4439,7 @@ class App {
         const centerY = rect.top + rect.height / 2;
         const dist = Math.hypot(c.x - centerX, c.y - centerY);
         
-        if (dist < 60) {
+        if (dist < 50) {
           this.journeyStartHoldTime += 16;
           const prog = document.getElementById('journey-start-prog');
           if (prog) {
@@ -4447,7 +4447,8 @@ class App {
             prog.style.clipPath = `polygon(50% 50%, 50% 0, ${pct > 12.5 ? '100% 0,' : ''} ${pct > 37.5 ? '100% 100%,' : ''} ${pct > 62.5 ? '0 100%,' : ''} ${pct > 87.5 ? '0 0,' : ''} ${this._getPolygonPoint(pct)})`;
           }
           
-          if (this.journeyStartHoldTime > 3000) {
+          if (this.journeyStartHoldTime >= 3000) {
+            this.journeyStartHoldTime = 0;
             this._executeJourneyPath();
             return;
           }
@@ -4458,83 +4459,53 @@ class App {
         }
       }
 
-      // Check block grab
-      if (!this.journeyGrabbedBlock && !grabbedThisFrame) {
-        for (let b of this.journeyBlocks) {
-          if (b.placedIndex !== -1) continue;
-          
-          const rect = b.el.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          
-          // Require isFist or isPinching to grab
-          if ((c.isFist || c.isPinching) && Math.hypot(c.x - cx, c.y - cy) < 60) {
-            b.grabbed = true;
-            this.journeyGrabbedBlock = b;
-            grabbedThisFrame = true;
-            b.el.style.transform = 'translate(-50%, -50%) scale(1.2)';
-            b.el.style.zIndex = 1000;
-            break;
+      // 2. Fist / Pinch over a filled slot to DELETE the block
+      if (c.isFist || c.isPinching) {
+        for (let i = 0; i < slots.length; i++) {
+          if (this.journeyState.answers[i]) {
+            const sRect = slots[i].getBoundingClientRect();
+            const sx = sRect.left + sRect.width / 2;
+            const sy = sRect.top + sRect.height / 2;
+
+            if (Math.hypot(c.x - sx, c.y - sy) < 45) {
+              delete this.journeyState.answers[i];
+              slots[i].innerHTML = '';
+              slots[i].classList.remove('filled', 'active');
+              this.sound.playTapNegative();
+              break;
+            }
           }
         }
       }
-    }
 
-    // Update and drag grabbed block, or release if fist/pinch is released
-    if (this.journeyGrabbedBlock) {
-      const b = this.journeyGrabbedBlock;
-      const activeGrabbingCursor = cursors.find(c => c.active && (c.isFist || c.isPinching));
-      
-      if (activeGrabbingCursor) {
-        // Drag
-        b.el.style.left = `${activeGrabbingCursor.x}px`;
-        b.el.style.top = `${activeGrabbingCursor.y}px`;
-        
-        // Highlight slots
-        const slots = document.querySelectorAll('.journey-slot');
-        slots.forEach(s => s.classList.remove('active'));
-        
-        for (let i = 0; i < slots.length; i++) {
-          const rect = slots[i].getBoundingClientRect();
-          if (activeGrabbingCursor.x >= rect.left && activeGrabbingCursor.x <= rect.right && activeGrabbingCursor.y >= rect.top && activeGrabbingCursor.y <= rect.bottom) {
-            slots[i].classList.add('active');
-            break;
-          }
-        }
-      } else {
-        // Release block!
-        b.grabbed = false;
-        this.journeyGrabbedBlock = null;
-        b.el.style.transform = 'translate(-50%, -50%) scale(1)';
-        b.el.style.zIndex = '';
+      // 3. Touch/Hover Direction Block to AUTO-FILL the next empty slot
+      for (let b of this.journeyBlocks) {
+        if (b.placedIndex !== -1) continue;
         
         const rect = b.el.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         
-        const slots = document.querySelectorAll('.journey-slot');
-        let placed = false;
-        
-        for (let i = 0; i < slots.length; i++) {
-          const sRect = slots[i].getBoundingClientRect();
-          if (cx >= sRect.left && cx <= sRect.right && cy >= sRect.top && cy <= sRect.bottom) {
-            slots[i].innerHTML = `<img src="icon/journey/${b.dir}.png" />`;
-            slots[i].classList.remove('active');
-            slots[i].classList.add('filled');
-            this.journeyState.answers[i] = b.dir;
+        if (Math.hypot(c.x - cx, c.y - cy) < 55) {
+          // Find first empty slot
+          let emptySlotIdx = -1;
+          for (let i = 0; i < numSlots; i++) {
+            if (!this.journeyState.answers[i]) {
+              emptySlotIdx = i;
+              break;
+            }
+          }
+
+          if (emptySlotIdx !== -1 && slots[emptySlotIdx]) {
+            slots[emptySlotIdx].innerHTML = `<img src="icon/journey/${b.dir}.png" />`;
+            slots[emptySlotIdx].classList.add('filled');
+            this.journeyState.answers[emptySlotIdx] = b.dir;
             b.el.remove();
-            b.placedIndex = i;
-            placed = true;
+            b.placedIndex = emptySlotIdx;
             this.sound.playTick();
             break;
           }
         }
-        
-        if (!placed) {
-          b.el.remove();
-          b.placedIndex = -1;
-        }
-        slots.forEach(s => s.classList.remove('active'));
       }
     }
   }

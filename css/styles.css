@@ -896,13 +896,24 @@ body.no-animations * {
 }
 
 .journey-cell {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: inset 0 2px 5px rgba(255,255,255,0.1), inset 0 -2px 5px rgba(0,0,0,0.3);
+}
+
+.journey-cell::before {
+  content: '🌱';
+  font-size: 10px;
+  opacity: 0.25;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  pointer-events: none;
 }
 
 .journey-cell.path {
