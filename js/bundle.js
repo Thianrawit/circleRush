@@ -2493,6 +2493,14 @@ class App {
     this.flowBlocks = [];
     this.flowSlots = [];
     this.flowGrabbedBlock = null;
+
+    // Journey minigame cleanup
+    this.dom.journeyIntroOverlay?.classList.remove('active');
+    this.dom.journeyPlayHud?.classList.remove('active');
+    this.journeyGameActive = false;
+    document.querySelectorAll('.journey-block').forEach(el => el.remove());
+    if (this.dom.journeySlotsContainer) this.dom.journeySlotsContainer.innerHTML = '';
+    if (this.dom.journeyGrid) this.dom.journeyGrid.innerHTML = '';
     
     if (this.statusBorderTimeout) {
       clearTimeout(this.statusBorderTimeout);
