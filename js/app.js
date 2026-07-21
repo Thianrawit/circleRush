@@ -4453,11 +4453,11 @@ class App {
           this.journeyStartHoldTime += 16;
           const prog = document.getElementById('journey-start-prog');
           if (prog) {
-            const pct = Math.min(100, (this.journeyStartHoldTime / 3000) * 100);
+            const pct = Math.min(100, (this.journeyStartHoldTime / 1000) * 100);
             prog.style.clipPath = `polygon(50% 50%, 50% 0, ${pct > 12.5 ? '100% 0,' : ''} ${pct > 37.5 ? '100% 100%,' : ''} ${pct > 62.5 ? '0 100%,' : ''} ${pct > 87.5 ? '0 0,' : ''} ${this._getPolygonPoint(pct)})`;
           }
           
-          if (this.journeyStartHoldTime >= 3000) {
+          if (this.journeyStartHoldTime >= 1000) {
             this.journeyStartHoldTime = 0;
             this._executeJourneyPath();
             return;
@@ -4612,7 +4612,7 @@ class App {
       this.dom.journeyScoreDisplay.textContent = this.journeyScore;
       
       this._showScoreLabel(this.dom.journeyScoreLabel, `+${sc} คะแนน`);
-      this._spawnScorePopup(this.viewportWidth/2, this.viewportHeight/2, { type: 'positive', value: `🎉 ผ่านด่านที่ ${this.journeyLevel}!` });
+      this._spawnScorePopup(window.innerWidth/2, window.innerHeight/2, { type: 'positive', score: 3, label: `🎉 ผ่านด่านที่ ${this.journeyLevel}!` });
       
       await new Promise(r => setTimeout(r, 2000));
       this.journeyLevel++;
@@ -4622,7 +4622,7 @@ class App {
       this.sound.playComboFail5();
       
       // Popup "ไปไม่ถึงเส้นทาง"
-      this._spawnScorePopup(this.viewportWidth/2, this.viewportHeight/2, { type: 'negative', value: "ไปไม่ถึงเส้นทาง" });
+      this._spawnScorePopup(window.innerWidth/2, window.innerHeight/2, { type: 'negative', score: 0, label: "ไปไม่ถึงเส้นทาง" });
       
       await new Promise(r => setTimeout(r, 2000));
       this.journeyLevel++;
