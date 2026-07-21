@@ -81,8 +81,12 @@ class App {
     this.flowGrabbedBlock = null; // currently grabbed block {id, el, offsetX, offsetY}
     this.flowTutorialState = 'idle'; // 'idle','grabbed','placed'
     this.flowTutorialBlockEl = null;
-    this.flowSubmitHoldStart = 0;
-    this.flowIsHoveringSubmit = false;
+    this.viewportWidth = window.innerWidth;
+    this.viewportHeight = window.innerHeight;
+    this.lastCursorStates = [
+      { active: false, width: 0, height: 0 },
+      { active: false, width: 0, height: 0 }
+    ];
 
     this.dom = {};
   }
@@ -91,6 +95,12 @@ class App {
     this._cacheDom();
     this._loadSettings();
     this._bindEvents();
+    
+    // Cache viewport dimensions to avoid layout thrashing in game loop
+    window.addEventListener('resize', () => {
+      this.viewportWidth = window.innerWidth;
+      this.viewportHeight = window.innerHeight;
+    });
     
     // Initial state setup for history API
     if (window.history && window.history.replaceState) {
@@ -214,6 +224,18 @@ class App {
       valCamRot: document.getElementById('val-cam-rot'),
       btnCamReset: document.getElementById('btn-cam-reset'),
       btnBackCamera: document.getElementById('btn-back-camera'),
+
+      // Settings - Graphics
+      screenSettingsGraphics: document.getElementById('screen-settings-graphics'),
+      btnHubGraphics: document.getElementById('btn-hub-graphics'),
+      btnBackGraphics: document.getElementById('btn-back-graphics'),
+      gfxCamRes: document.getElementById('gfx-cam-res'),
+      gfxCanvasScale: document.getElementById('gfx-canvas-scale'),
+      gfxDetectFps: document.getElementById('gfx-detect-fps'),
+      gfxShowSkeleton: document.getElementById('gfx-show-skeleton'),
+      valGfxCanvasScale: document.getElementById('val-gfx-canvas-scale'),
+      valGfxDetectFps: document.getElementById('val-gfx-detect-fps'),
+      valGfxCamRes: document.getElementById('val-gfx-cam-res'),
 
       // Test System
       btnBackTest: document.getElementById('btn-back-test'),
@@ -408,6 +430,52 @@ class App {
       this.showScreen('test');
     });
 
+    // Graphics Settings Hub Button
+    if (this.dom.btnHubGraphics) {
+      this.dom.btnHubGraphics.addEventListener('click', () => {
+        this.sound.playTick();
+        this.showScreen('settings-graphics');
+        this._updateSettingsLabels();
+      });
+    }
+
+    // Graphics Preset Buttons
+    const presets = document.querySelectorAll('.gfx-preset-btn');
+    presets.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presets.forEach(b => {
+          b.classList.remove('active');
+          b.className = b.className.replace(/border-cyan-400|bg-cyan-400\/15|border-green-400|bg-green-400\/15|border-orange-400|bg-orange-400\/15/g, '');
+          b.classList.add('border-white/10', 'bg-white/5');
+        });
+        btn.classList.remove('border-white/10', 'bg-white/5');
+        btn.classList.add('active');
+        this.sound.playTick();
+        
+        const preset = btn.dataset.preset;
+        if (preset === 'high') {
+          btn.classList.add('border-green-400', 'bg-green-400/15');
+          if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
+          if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '100';
+          if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '16';
+          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
+        } else if (preset === 'medium') {
+          btn.classList.add('border-cyan-400', 'bg-cyan-400/15');
+          if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
+          if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '50';
+          if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '33';
+          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
+        } else if (preset === 'low') {
+          btn.classList.add('border-orange-400', 'bg-orange-400/15');
+          if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
+          if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '0';
+          if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '66';
+          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = false;
+        }
+        this._updateSettingsLabels();
+      });
+    });
+
     // Save & Back Buttons
     const saveAndBackToHub = () => {
       this.sound.playTick();
@@ -418,6 +486,7 @@ class App {
     this.dom.btnSaveSettings.addEventListener('click', saveAndBackToHub);
     if(this.dom.btnBackEffect) this.dom.btnBackEffect.addEventListener('click', saveAndBackToHub);
     if(this.dom.btnBackHand) this.dom.btnBackHand.addEventListener('click', saveAndBackToHub);
+    if(this.dom.btnBackGraphics) this.dom.btnBackGraphics.addEventListener('click', saveAndBackToHub);
     if(this.dom.btnBackCamera) this.dom.btnBackCamera.addEventListener('click', () => {
       this._stopCameraPreview();
       saveAndBackToHub();
@@ -438,7 +507,8 @@ class App {
       'mathScore', 'mathTime', 'mathDigits', 'mathOperands',
       'mathOpAdd', 'mathOpSub', 'mathOpMul', 'mathOpDiv', 'mathOpPow', 'mathOpSqrt',
       'effRateCopy', 'copyScore', 'copyTime',
-      'effRateFlow', 'flowScore', 'flowQcount'
+      'effRateFlow', 'flowScore', 'flowQcount',
+      'gfxCanvasScale', 'gfxCamRes', 'gfxDetectFps', 'gfxShowSkeleton'
     ];
     inputsToUpdate.forEach(key => {
       if (this.dom[key]) {
@@ -742,7 +812,7 @@ class App {
       window.history.pushState({ screen: name }, '', '#' + name);
     }
 
-    ['menu', 'calibration', 'game', 'result', 'history', 'settings', 'settings-hub', 'settings-effect', 'settings-hand', 'settings-camera', 'test'].forEach(s => {
+    ['menu', 'calibration', 'game', 'result', 'history', 'settings', 'settings-hub', 'settings-effect', 'settings-hand', 'settings-camera', 'settings-graphics', 'test'].forEach(s => {
       document.getElementById(`screen-${s}`)?.classList.remove('active');
     });
     document.getElementById(`screen-${name}`)?.classList.add('active');
@@ -970,9 +1040,13 @@ class App {
       if (this.currentScreen !== 'game') return;
 
       // Draw camera (only resize if dimensions actually changed)
-      const dpr = window.devicePixelRatio > 1 ? 1.5 : 1;
-      const targetW = Math.floor(camCanvas.clientWidth * dpr);
-      const targetH = Math.floor(camCanvas.clientHeight * dpr);
+      const dprBase = window.devicePixelRatio > 1 ? 1.5 : 1;
+      let dprScale = this.game?.dprScale ?? 0.75;
+      if (dprScale <= 0) dprScale = 0.1; // Prevent 0x0 canvas (black screen)
+      const dpr = dprBase * dprScale;
+      
+      const targetW = Math.floor(window.innerWidth * dpr);
+      const targetH = Math.floor(window.innerHeight * dpr);
       if (camCanvas.width !== targetW || camCanvas.height !== targetH) {
         camCanvas.width = targetW;
         camCanvas.height = targetH;
@@ -999,15 +1073,28 @@ class App {
       const showCursors = this.handTracker.settings?.toggleCursors ?? true;
       const cursorSize = this.handTracker.settings?.cursorSize ?? 100;
       this.dom.cursors.forEach((c, i) => {
-        if (showCursors && cursors[i]) {
-          c.classList.add('active');
-          c.style.display = 'block'; // force visible
-          c.style.width = `${cursorSize}px`;
-          c.style.height = `${cursorSize}px`;
+        const last = this.lastCursorStates[i] || (this.lastCursorStates[i] = { active: false, width: 0, height: 0 });
+        const isActive = !!(showCursors && cursors[i]);
+        
+        if (isActive) {
+          if (!last.active) {
+            c.classList.add('active');
+            c.style.display = 'block';
+            last.active = true;
+          }
+          if (last.width !== cursorSize) {
+            c.style.width = `${cursorSize}px`;
+            c.style.height = `${cursorSize}px`;
+            last.width = cursorSize;
+            last.height = cursorSize;
+          }
           c.style.transform = `translate3d(${cursors[i].x}px, ${cursors[i].y}px, 0) translate(-50%, -50%)`;
         } else {
-          c.classList.remove('active');
-          c.style.display = 'none'; // force hide
+          if (last.active) {
+            c.classList.remove('active');
+            c.style.display = 'none';
+            last.active = false;
+          }
         }
       });
 
@@ -2209,6 +2296,14 @@ class App {
           if(this.dom.camRot) this.dom.camRot.value = s.camera.rot ?? 0;
         }
 
+        // Graphics Settings
+        if(s.graphics) {
+          if(this.dom.gfxCamRes) this.dom.gfxCamRes.value = s.graphics.camRes ?? 640;
+          if(this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = s.graphics.canvasScale ?? 75;
+          if(this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = s.graphics.detectFps ?? 33;
+          if(this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = s.graphics.showSkeleton ?? true;
+        }
+
       } catch(e) {
         console.error("Failed to load settings", e);
       }
@@ -2275,6 +2370,12 @@ class App {
         panX: parseInt(this.dom.camPanX?.value || 0),
         panY: parseInt(this.dom.camPanY?.value || 0),
         rot: parseInt(this.dom.camRot?.value || 0)
+      },
+      graphics: {
+        camRes: parseInt(this.dom.gfxCamRes?.value ?? 640),
+        canvasScale: parseInt(this.dom.gfxCanvasScale?.value ?? 75),
+        detectFps: parseInt(this.dom.gfxDetectFps?.value ?? 33),
+        showSkeleton: this.dom.gfxShowSkeleton?.checked ?? true
       }
     };
     this.game.margins = { horizontal: s.horizontal, top: s.top, bottom: s.bottom };
@@ -2338,6 +2439,12 @@ class App {
         panX: parseInt(this.dom.camPanX?.value || 0),
         panY: parseInt(this.dom.camPanY?.value || 0),
         rot: parseInt(this.dom.camRot?.value || 0)
+      },
+      graphics: {
+        camRes: parseInt(this.dom.gfxCamRes?.value ?? 640),
+        canvasScale: parseInt(this.dom.gfxCanvasScale?.value ?? 75),
+        detectFps: parseInt(this.dom.gfxDetectFps?.value ?? 33),
+        showSkeleton: this.dom.gfxShowSkeleton?.checked ?? true
       }
     };
 
@@ -2345,15 +2452,19 @@ class App {
     if(this.game) {
       this.game.settings = s;
       this.game.margins = { horizontal: s.horizontal, top: s.top, bottom: s.bottom };
+      this.game.dprScale = (s.graphics?.canvasScale ?? 75) / 100;
     }
     // Inject to Hand Tracker
     if(this.handTracker) {
       this.handTracker.settings = s.hand;
       this.handTracker.cursorSmoothing = s.hand.sens / 100;
+      this.handTracker.detectionInterval = s.graphics?.detectFps || 33;
+      this.handTracker.showSkeleton = s.graphics?.showSkeleton ?? true;
     }
     // Inject to Camera
     if(this.camera) {
       this.camera.settings = s.camera;
+      this.camera.resolution = s.graphics?.camRes || 640;
     }
   }
 
@@ -3794,6 +3905,23 @@ class App {
     if (this.dom.valCamPanX) this.dom.valCamPanX.textContent = this.dom.camPanX.value + 'px';
     if (this.dom.valCamPanY) this.dom.valCamPanY.textContent = this.dom.camPanY.value + 'px';
     if (this.dom.valCamRot) this.dom.valCamRot.textContent = this.dom.camRot.value + '°';
+
+    // Graphics labels
+    if (this.dom.valGfxCanvasScale && this.dom.gfxCanvasScale) this.dom.valGfxCanvasScale.textContent = this.dom.gfxCanvasScale.value + '%';
+    
+    if (this.dom.valGfxCamRes && this.dom.gfxCamRes) {
+      const res = this.dom.gfxCamRes.value;
+      if (res === '1280') this.dom.valGfxCamRes.textContent = '1280x720';
+      else if (res === '640') this.dom.valGfxCamRes.textContent = '640x480';
+      else this.dom.valGfxCamRes.textContent = '320x240';
+    }
+    
+    if (this.dom.valGfxDetectFps && this.dom.gfxDetectFps) {
+      const fps = this.dom.gfxDetectFps.value;
+      if (fps === '16') this.dom.valGfxDetectFps.textContent = '60 FPS';
+      else if (fps === '33') this.dom.valGfxDetectFps.textContent = '30 FPS';
+      else this.dom.valGfxDetectFps.textContent = '15 FPS';
+    }
 
     if (this.dom.settingsPreviewBox) {
       this.dom.settingsPreviewBox.style.top = this.dom.inputMarginTop.value + 'px';

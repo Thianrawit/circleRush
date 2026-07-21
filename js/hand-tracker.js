@@ -94,8 +94,8 @@ export class HandTracker {
   detect(video) {
     if (!this.handLandmarker || !video || video.readyState < 2) return null;
     const now = performance.now();
-    // Throttle to ~60 FPS (every 16ms) for better tracking
-    if (now - this.lastDetectionTime < 16) {
+    const interval = this.detectionInterval || 16;
+    if (now - this.lastDetectionTime < interval) {
       return this.lastResult;
     }
     this.lastDetectionTime = now;
@@ -185,6 +185,9 @@ export class HandTracker {
    */
   drawSkeletons(ctx, result, w, h, mirror = true) {
     if (!result?.landmarks) return;
+    
+    // Check global showSkeleton from graphics settings
+    if (this.showSkeleton === false) return;
     
     const drawLines = this.settings?.toggleLines ?? true;
     if (!drawLines) return;

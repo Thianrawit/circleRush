@@ -21,10 +21,21 @@ export class CameraManager {
     this.video = videoElement;
     this.facingMode = preferBack ? 'environment' : 'user';
 
+    let targetW = 640;
+    let targetH = 480;
+    const res = parseInt(this.resolution || 640);
+    if (res === 1280) {
+      targetW = 1280;
+      targetH = 720;
+    } else if (res === 320) {
+      targetW = 320;
+      targetH = 240;
+    }
+
     const constraints = {
       video: {
-        width: { ideal: 1280, min: 640 },
-        height: { ideal: 720, min: 480 },
+        width: { ideal: targetW, min: 320 },
+        height: { ideal: targetH, min: 240 },
         frameRate: { ideal: 30, max: 60 }
       },
       audio: false
@@ -118,7 +129,7 @@ export class CameraManager {
    * @param {HTMLCanvasElement} canvas
    */
   drawToCanvas(ctx, canvas) {
-    if (!this.video || !this.isRunning()) return;
+    if (!this.video || !this.isRunning() || canvas.width === 0 || canvas.height === 0) return;
 
     const vw = this.video.videoWidth;
     const vh = this.video.videoHeight;
