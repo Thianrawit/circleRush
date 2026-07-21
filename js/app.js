@@ -233,6 +233,7 @@ class App {
       gfxCanvasScale: document.getElementById('gfx-canvas-scale'),
       gfxDetectFps: document.getElementById('gfx-detect-fps'),
       gfxShowSkeleton: document.getElementById('gfx-show-skeleton'),
+      gfxAnimations: document.getElementById('gfx-animations'),
       valGfxCanvasScale: document.getElementById('val-gfx-canvas-scale'),
       valGfxDetectFps: document.getElementById('val-gfx-detect-fps'),
       valGfxCamRes: document.getElementById('val-gfx-cam-res'),
@@ -459,18 +460,21 @@ class App {
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '100';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '16';
           if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
+          if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
         } else if (preset === 'medium') {
           btn.classList.add('border-cyan-400', 'bg-cyan-400/15');
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '50';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '33';
           if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
+          if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
         } else if (preset === 'low') {
           btn.classList.add('border-orange-400', 'bg-orange-400/15');
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '0';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '66';
           if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = false;
+          if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = false;
         }
         this._updateSettingsLabels();
       });
@@ -508,7 +512,7 @@ class App {
       'mathOpAdd', 'mathOpSub', 'mathOpMul', 'mathOpDiv', 'mathOpPow', 'mathOpSqrt',
       'effRateCopy', 'copyScore', 'copyTime',
       'effRateFlow', 'flowScore', 'flowQcount',
-      'gfxCanvasScale', 'gfxCamRes', 'gfxDetectFps', 'gfxShowSkeleton'
+      'gfxCanvasScale', 'gfxCamRes', 'gfxDetectFps', 'gfxShowSkeleton', 'gfxAnimations'
     ];
     inputsToUpdate.forEach(key => {
       if (this.dom[key]) {
@@ -1173,7 +1177,7 @@ class App {
       }
 
       // ====== COMBO EFFECTS ======
-      if (!this.isTestMode) {
+      if (!this.isTestMode && this.game.settings?.graphics?.animations !== false) {
         this._updateComboEffects();
       }
 
@@ -1220,9 +1224,11 @@ class App {
       if (this.game.checkExpired() && !hitOccurred) {
         this.sound.playMiss();
         // Shake screen on miss
-        this.dom.osuPlayfield.classList.remove('shake');
-        void this.dom.osuPlayfield.offsetWidth;
-        this.dom.osuPlayfield.classList.add('shake');
+        if (this.game.settings?.graphics?.animations !== false) {
+          this.dom.osuPlayfield.classList.remove('shake');
+          void this.dom.osuPlayfield.offsetWidth;
+          this.dom.osuPlayfield.classList.add('shake');
+        }
       }
 
       // Check if all circles are inactive - spawn new round
@@ -1266,9 +1272,11 @@ class App {
           const now = performance.now();
           if (now - lastShakeTime > 400) {
             this.sound.playWarningTick();
-            this.dom.osuPlayfield.classList.remove('shake');
-            void this.dom.osuPlayfield.offsetWidth;
-            this.dom.osuPlayfield.classList.add('shake');
+            if (this.game.settings?.graphics?.animations !== false) {
+              this.dom.osuPlayfield.classList.remove('shake');
+              void this.dom.osuPlayfield.offsetWidth;
+              this.dom.osuPlayfield.classList.add('shake');
+            }
             lastShakeTime = now;
           }
         }
@@ -1368,7 +1376,9 @@ class App {
     } else if (effectType === 'warning') {
       this.sound.playWarningTick();
       this.dom.timerWarningOverlay.classList.add('active');
-      document.body.classList.add('screen-shake-loop');
+      if (this.game.settings?.graphics?.animations !== false) {
+        document.body.classList.add('screen-shake-loop');
+      }
       setTimeout(() => {
         this.dom.timerWarningOverlay.classList.remove('active');
         document.body.classList.remove('screen-shake-loop');
@@ -1412,6 +1422,7 @@ class App {
 
   // ====== STATUS BORDER ======
   _showStatusBorder(type, durationMs) {
+    if (this.game.settings?.graphics?.animations === false) return;
     // Clear any existing
     if (this.statusBorderTimeout) {
       clearTimeout(this.statusBorderTimeout);
@@ -1727,6 +1738,7 @@ class App {
   
   _triggerErrorEffect() {
     if (this.sound && this.sound.playWrongMiniGame) this.sound.playWrongMiniGame();
+    if (this.game.settings?.graphics?.animations === false) return;
     this.dom.osuPlayfield.classList.remove('shake-error', 'flash-red');
     void this.dom.osuPlayfield.offsetWidth;
     this.dom.osuPlayfield.classList.add('shake-error', 'flash-red');
@@ -2073,13 +2085,13 @@ class App {
 
     if (circleData.type === 'positive') {
       body.textContent = this.game.getPositiveScoreValue();
-      if (this.game.isNearExpiry(circleData)) {
+      if (this.game.isNearExpiry(circleData) && this.game.settings?.graphics?.animations !== false) {
         wrap.classList.add('near-expiry');
       }
     }
 
     // Special circles also get near-expiry effect
-    if (circleData.type === 'special' && this.game.isNearExpiry(circleData)) {
+    if (circleData.type === 'special' && this.game.isNearExpiry(circleData) && this.game.settings?.graphics?.animations !== false) {
       wrap.classList.add('near-expiry');
     }
   }
@@ -2302,6 +2314,7 @@ class App {
           if(this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = s.graphics.canvasScale ?? 75;
           if(this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = s.graphics.detectFps ?? 33;
           if(this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = s.graphics.showSkeleton ?? true;
+          if(this.dom.gfxAnimations) this.dom.gfxAnimations.checked = s.graphics.animations ?? true;
         }
 
       } catch(e) {
@@ -2375,7 +2388,8 @@ class App {
         camRes: parseInt(this.dom.gfxCamRes?.value ?? 640),
         canvasScale: parseInt(this.dom.gfxCanvasScale?.value ?? 75),
         detectFps: parseInt(this.dom.gfxDetectFps?.value ?? 33),
-        showSkeleton: this.dom.gfxShowSkeleton?.checked ?? true
+        showSkeleton: this.dom.gfxShowSkeleton?.checked ?? true,
+        animations: this.dom.gfxAnimations?.checked ?? true
       }
     };
     this.game.margins = { horizontal: s.horizontal, top: s.top, bottom: s.bottom };
@@ -2444,7 +2458,8 @@ class App {
         camRes: parseInt(this.dom.gfxCamRes?.value ?? 640),
         canvasScale: parseInt(this.dom.gfxCanvasScale?.value ?? 75),
         detectFps: parseInt(this.dom.gfxDetectFps?.value ?? 33),
-        showSkeleton: this.dom.gfxShowSkeleton?.checked ?? true
+        showSkeleton: this.dom.gfxShowSkeleton?.checked ?? true,
+        animations: this.dom.gfxAnimations?.checked ?? true
       }
     };
 
@@ -2454,6 +2469,14 @@ class App {
       this.game.margins = { horizontal: s.horizontal, top: s.top, bottom: s.bottom };
       this.game.dprScale = (s.graphics?.canvasScale ?? 75) / 100;
     }
+    
+    // Toggle global CSS animations
+    if (s.graphics?.animations === false) {
+      document.body.classList.add('no-animations');
+    } else {
+      document.body.classList.remove('no-animations');
+    }
+
     // Inject to Hand Tracker
     if(this.handTracker) {
       this.handTracker.settings = s.hand;
