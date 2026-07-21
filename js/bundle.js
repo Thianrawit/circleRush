@@ -118,6 +118,10 @@ class SoundManager {
     }
   }
 
+  playPositive() {
+    this.playTapPositive(3);
+  }
+
   /** Tap negative circle */
   playTapNegative() {
     this._tone(200, 0.2, 'sawtooth', 0.12);
@@ -1607,6 +1611,20 @@ class App {
     this._loadSettings();
     this._bindEvents();
     
+    // Mouse fallback for testing
+    this.mockMouseCursor = { x: 0, y: 0, active: false, isFist: false };
+    window.addEventListener('mousemove', (e) => {
+      this.mockMouseCursor.x = e.clientX;
+      this.mockMouseCursor.y = e.clientY;
+      this.mockMouseCursor.active = true;
+    });
+    window.addEventListener('mousedown', () => {
+      this.mockMouseCursor.isFist = true;
+    });
+    window.addEventListener('mouseup', () => {
+      this.mockMouseCursor.isFist = false;
+    });
+    
     // Cache viewport dimensions to avoid layout thrashing in game loop
     window.addEventListener('resize', () => {
       this.viewportWidth = window.innerWidth;
@@ -2704,7 +2722,10 @@ class App {
         // Reuse last skeleton draw & cursors for smooth rendering between detections
         this.handTracker.drawSkeletons(handCtx, cachedResult, handCanvas.width, handCanvas.height, this.camera.isFrontCamera());
       }
-      const cursors = cachedCursors;
+      let cursors = cachedCursors;
+      if (cursors.length === 0 && this.mockMouseCursor && this.mockMouseCursor.active) {
+        cursors = [this.mockMouseCursor];
+      }
 
       // Render Cursors using translate3d for GPU acceleration (no reflows)
       const showCursors = this.handTracker.settings?.toggleCursors ?? true;

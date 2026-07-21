@@ -118,6 +118,10 @@ export class SoundManager {
     }
   }
 
+  playPositive() {
+    this.playTapPositive(3);
+  }
+
   /** Tap negative circle */
   playTapNegative() {
     this._tone(200, 0.2, 'sawtooth', 0.12);
