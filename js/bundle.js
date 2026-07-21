@@ -1929,10 +1929,6 @@ class App {
 
     this.dom.btnHubEffect.addEventListener('click', () => {
       this.sound.playTick();
-      if (!this.hasPlayedBetatester) {
-        this.sound.playBetatester();
-        this.hasPlayedBetatester = true;
-      }
       this.showScreen('settings-effect');
       this._updateSettingsLabels();
     });
@@ -1952,6 +1948,10 @@ class App {
 
     this.dom.btnHubTest.addEventListener('click', () => {
       this.sound.playTick();
+      if (!this.hasPlayedBetatester) {
+        this.sound.playBetatester();
+        this.hasPlayedBetatester = true;
+      }
       this.showScreen('test');
     });
 
