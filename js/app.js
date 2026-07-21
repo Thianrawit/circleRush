@@ -785,6 +785,7 @@ class App {
     this.dom.testEffMath?.addEventListener('click', () => startTest('math'));
     this.dom.testEffCopy?.addEventListener('click', () => startTest('copy'));
     this.dom.testEffFlow?.addEventListener('click', () => startTest('flow'));
+    this.dom.testEffJourney?.addEventListener('click', () => startTest('journey'));
 
     this.dom.btnExitTestGame.addEventListener('click', () => {
       this.sound.playTick();
@@ -1325,7 +1326,7 @@ class App {
             this._handleTestHit(this.testEffectType, cursor);
             // Spawn the test circle again quickly
             setTimeout(() => {
-              if (this.currentScreen === 'game' && this.isTestMode && !this.miniGameActive) {
+              if (this.currentScreen === 'game' && this.isTestMode && !this.miniGameActive && !this.mathGameActive && !this.copyGameActive && !this.flowGameActive && !this.journeyGameActive) {
                 this.game.spawnTestCircle(this.testEffectType);
                 if (this.game.specialCircle) this._createCircleDOM(this.game.specialCircle);
                 else this._createCircleDOM(this.game.positiveCircle);
@@ -1365,7 +1366,7 @@ class App {
         this.game.negativeCircle?.active || 
         this.game.specialCircle?.active;
 
-      if (!hasActiveCircles && !this.miniGameActive) {
+      if (!hasActiveCircles && !this.miniGameActive && !this.mathGameActive && !this.copyGameActive && !this.flowGameActive && !this.journeyGameActive) {
         // Clear DOM and spawn new
         if (this.dom.osuPlayfield.children.length > 0) {
           this.dom.osuPlayfield.innerHTML = '';
@@ -2222,6 +2223,7 @@ class App {
       else if (st === 'math') { img.src = 'icon/calculator.png'; ring.classList.add('math-ring'); body.classList.add('math-body'); }
       else if (st === 'copy') { img.src = 'icon/CC/CC.png'; ring.classList.add('copy-ring'); body.classList.add('copy-body'); }
       else if (st === 'flow') { img.src = 'icon/flowchart.png'; ring.classList.add('flow-ring'); body.classList.add('flow-body'); }
+      else if (st === 'journey') { img.src = 'icon/journey/icon_journey.png'; ring.classList.add('journey-ring'); body.classList.add('journey-body'); }
       else { img.src = 'icon/67.png'; ring.classList.add('mini-ring'); body.classList.add('mini-body'); }
 
       body.appendChild(img);
@@ -4172,7 +4174,9 @@ class App {
     this.journeyGameActive = true;
     this.journeyLevel = 1;
     this.journeyScore = 0;
-    this.game.clearCircles();
+    this.dom.osuPlayfield.innerHTML = '';
+    this.game._deactivateAll();
+    this.game.activateFreeze(999999);
 
     this.dom.journeyIntroOverlay.classList.add('active');
     this.dom.journeyIntroCountdown.style.display = 'block';
@@ -4382,7 +4386,7 @@ class App {
   }
 
   _updateJourneyGame(cursors) {
-    if (this.journeyState.isAnimating) return;
+    if (!this.journeyState || this.journeyState.isAnimating) return;
     
     const now = performance.now();
     this._spawnJourneyBlocks(now);
@@ -4611,6 +4615,7 @@ class App {
   _endJourneyGame(score) {
     this.journeyGameActive = false;
     this.dom.journeyPlayHud.classList.remove('active');
+    this.game.deactivateFreeze();
     
     // Clear blocks
     this.journeyBlocks.forEach(b => {
