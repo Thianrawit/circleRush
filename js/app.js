@@ -51,6 +51,7 @@ class App {
     this.miniGameRaiseCount = 0;
     this.miniGameLastHighHand = null; // index of hand that was higher last
     this.miniGameWarningActive = false;
+    this.miniGameWrongCount = 0;
 
     // Math Minigame state
     this.mathGameActive = false;
@@ -87,6 +88,7 @@ class App {
       { active: false, width: 0, height: 0 },
       { active: false, width: 0, height: 0 }
     ];
+    this.hasPlayedBetatester = false;
 
     this.dom = {};
   }
@@ -418,6 +420,10 @@ class App {
 
     this.dom.btnHubEffect.addEventListener('click', () => {
       this.sound.playTick();
+      if (!this.hasPlayedBetatester) {
+        this.sound.playBetatester();
+        this.hasPlayedBetatester = true;
+      }
       this.showScreen('settings-effect');
       this._updateSettingsLabels();
     });
@@ -1714,6 +1720,7 @@ class App {
     this.mathTotalQuestions = 0;
     this.mathCircles = [];
     this.mathTargetValue = 0;
+    this.miniGameWrongCount = 0;
     this.mathCurrentFadeScore = 0;
 
     const s = this.game.settings?.effect;
@@ -1835,7 +1842,9 @@ class App {
   }
   
   _triggerErrorEffect() {
+    this.miniGameWrongCount++;
     if (this.sound && this.sound.playWrongMiniGame) this.sound.playWrongMiniGame();
+    if (this.sound && this.sound.playMinigameWrong) this.sound.playMinigameWrong(this.miniGameWrongCount);
     if (this.game.settings?.graphics?.animations === false) return;
     this.dom.osuPlayfield.classList.remove('shake-error', 'flash-red');
     void this.dom.osuPlayfield.offsetWidth;
@@ -2016,13 +2025,45 @@ class App {
 
     // Avoid equation area at top center
     const avoidPoints = [{ x: window.innerWidth / 2, y: window.innerHeight * 0.25 }];
+    
+    // Avoid player's current hand positions
+    this.handTracker.getActiveCursors().forEach(c => {
+      avoidPoints.push({ x: c.x, y: c.y, isCursor: true });
+    });
+
+    const margin = this.game.margins.horizontal;
+    const topMargin = this.game.margins.top + 150; // Extra margin for equation text
+    const bottomMargin = this.game.margins.bottom;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    
+    const minX = margin + 60;
+    const maxX = w - margin - 60;
+    const minY = topMargin + 60;
+    const maxY = h - bottomMargin - 60;
 
     choices.forEach((c, i) => {
       const id = `math_ans_${i}`;
-      const pos = this.game._randomPos(avoidPoints);
-      avoidPoints.push(pos);
-      this.mathCircles.push({ id, value: c, x: pos.x, y: pos.y, isSelect: false });
-      this._spawnMathCircleDOM(id, pos.x, pos.y, c);
+      let x, y, valid;
+      let attempts = 0;
+      do {
+        valid = true;
+        x = minX + Math.random() * Math.max(0, maxX - minX);
+        y = minY + Math.random() * Math.max(0, maxY - minY);
+        
+        for (const pt of avoidPoints) {
+          const avoidRadius = pt.isCursor ? 200 : 180;
+          if (Math.hypot(x - pt.x, y - pt.y) < avoidRadius) {
+            valid = false;
+            break;
+          }
+        }
+        attempts++;
+      } while (!valid && attempts < 200);
+
+      avoidPoints.push({ x, y, isCursor: false });
+      this.mathCircles.push({ id, value: c, x, y, isSelect: false });
+      this._spawnMathCircleDOM(id, x, y, c);
     });
   }
 
@@ -2092,6 +2133,7 @@ class App {
   _endMathGame() {
     this.mathGameActive = false;
     this.mathGamePhase = '';
+    this.miniGameWrongCount = 0;
     
     this.dom.mathPlayHud.classList.remove('active');
     this.dom.osuPlayfield.innerHTML = '';
@@ -2610,6 +2652,7 @@ class App {
     this.copyCircles = [];
     this.copyIsHoveringSkip = false;
     this.copySkipHoldStart = 0;
+    this.miniGameWrongCount = 0;
     
     // Config
     const s = this.game.settings?.effect;
@@ -2685,19 +2728,22 @@ class App {
     const h = window.innerHeight;
 
     const avoidPoints = [...this.copyCircles];
-    this.dom.cursors.forEach(c => {
-      if (c.style.display !== 'none') {
-         avoidPoints.push({ x: parseFloat(c.style.left) || 0, y: parseFloat(c.style.top) || 0, isCursor: true });
-      }
+    this.handTracker.getActiveCursors().forEach(c => {
+      avoidPoints.push({ x: c.x, y: c.y, isCursor: true });
     });
 
     for (let i = 0; i < 3; i++) {
       let x, y, valid;
       let attempts = 0;
+      const minX = margin + 60;
+      const maxX = w - margin - 60;
+      const minY = topMargin + 60;
+      const maxY = h - bottomMargin - 60;
+
       do {
         valid = true;
-        x = margin + Math.random() * (w - margin * 2);
-        y = topMargin + Math.random() * (h - topMargin - bottomMargin);
+        x = minX + Math.random() * Math.max(0, maxX - minX);
+        y = minY + Math.random() * Math.max(0, maxY - minY);
         
         for (const pt of avoidPoints) {
           const avoidRadius = pt.isCursor ? 200 : 180; // Larger avoidance area for cursors
@@ -2989,6 +3035,7 @@ class App {
   _endCopyGame() {
     this.copyGameActive = false;
     this.copyGamePhase = 'none';
+    this.miniGameWrongCount = 0;
     this.dom.copyPlayHud.classList.remove('active');
     this.dom.copyIntroOverlay.classList.remove('active');
     this.game.deactivateFreeze();
@@ -3123,6 +3170,7 @@ class App {
     this.flowGamePhase = 'intro';
     this.flowGameScore = 0;
     this.flowQuestionIndex = 0;
+    this.miniGameWrongCount = 0;
     this.flowBlocks = [];
     this.flowSlots = [];
     this.flowGrabbedBlock = null;
@@ -3964,8 +4012,8 @@ class App {
     // Animate results step by step
     let delay = 0;
     results.forEach((res, i) => {
-      const stepDuration = res.isCorrect ? 600 : 1200; // show duration
-      const stepWait = res.isCorrect ? 1000 : 1600;    // delay before next step
+      const stepDuration = res.isCorrect ? 600 : 3000; // show duration
+      const stepWait = res.isCorrect ? 1000 : 3400;    // delay before next step
 
       setTimeout(() => {
         const popup = document.createElement('div');
@@ -3975,7 +4023,9 @@ class App {
           this.sound.playTapPositive(3);
         } else {
           popup.innerHTML = `❌ ข้อ ${res.slotIdx + 1} ผิด!<br><span style="font-size:16px;">(ที่ถูกคือ: ${res.correctLabel})</span>`;
-          try { const w = new Audio('sound/wrong.mp3'); w.volume = 0.7; w.play().catch(()=>{}); } catch(e){}
+          this.miniGameWrongCount++;
+          if (this.sound && this.sound.playWrongMiniGame) this.sound.playWrongMiniGame();
+          if (this.sound && this.sound.playMinigameWrong) this.sound.playMinigameWrong(this.miniGameWrongCount);
         }
         document.body.appendChild(popup);
         setTimeout(() => {
@@ -4006,6 +4056,7 @@ class App {
   _endFlowGame() {
     this.flowGameActive = false;
     this.flowGamePhase = 'none';
+    this.miniGameWrongCount = 0;
     this._hideAllFlowOverlays();
     if (this.dom.flowPlayHud) this.dom.flowPlayHud.classList.remove('active');
     if (this.dom.flowSubmitContainer) { this.dom.flowSubmitContainer.innerHTML = ''; this.dom.flowSubmitContainer.style.display = 'none'; }

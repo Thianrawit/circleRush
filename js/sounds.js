@@ -16,16 +16,52 @@ export class SoundManager {
       fail10: new Audio('sound/fail_10_combo.mp3'),
       mini67: new Audio('sound/67.mp3'),
       startGame: new Audio('sound/startgame.mp3'),
-      wrongMiniGame: new Audio('sound/wrongMiniGame.mp3')
+      wrongMiniGame: new Audio('sound/wrongMiniGame.mp3'),
+      betatester: new Audio('sound/betatester.mp3'),
+      random1: new Audio('sound/random/maiwaileawww.mp3'),
+      random2: new Audio('sound/random/sorrybrother.mp3'),
+      random3: new Audio('sound/random/yuuaimaihw-uuon.mp3'),
+      random4: new Audio('sound/random/bruh.mp3'),
+      random5: new Audio('sound/random/chanmatumarai.mp3'),
+      yamee2: new Audio('sound/Fail_combo/yamee2.mp3'),
+      yamee3: new Audio('sound/Fail_combo/yamee3.mp3'),
+      yamee4: new Audio('sound/Fail_combo/yamee4.mp3')
     };
 
     this.audios.combo5.volume = 1.0;
     this.audios.combo10.volume = 0.5;
     this.audios.mini67.volume = 0.15;
     this.audios.wrongMiniGame.volume = 0.7;
+    
+    // Set volumes for new sounds
+    this.audios.betatester.volume = 0.8;
+    this.audios.random1.volume = 0.8;
+    this.audios.random2.volume = 0.8;
+    this.audios.random3.volume = 0.4;
+    this.audios.random4.volume = 0.8;
+    this.audios.random5.volume = 0.4;
+    this.audios.yamee2.volume = 1;
+    this.audios.yamee3.volume = 1;
+    this.audios.yamee4.volume = 1;
   }
 
   playWrongMiniGame() { this._playAudio('wrongMiniGame'); }
+
+  playBetatester() { this._playAudio('betatester'); }
+
+  playMinigameWrong(wrongCount) {
+    if (wrongCount === 2) {
+      this._playAudio('yamee2');
+    } else if (wrongCount === 3) {
+      this._playAudio('yamee3');
+    } else if (wrongCount === 4) {
+      this._playAudio('yamee4');
+    } else {
+      // Random from 1 to 5
+      const rand = Math.floor(Math.random() * 5) + 1;
+      this._playAudio('random' + rand);
+    }
+  }
 
   init() {
     if (this.initialized) return;
