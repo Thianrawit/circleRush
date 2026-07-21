@@ -6124,8 +6124,7 @@ class App {
       this.journeyScore += sc;
       this.dom.journeyScoreDisplay.textContent = this.journeyScore;
       
-      this._showScoreLabel(this.dom.journeyScoreLabel, `+${sc} คะแนน`);
-      this._spawnScorePopup(window.innerWidth/2, window.innerHeight/2, { type: 'positive', score: 3, label: `🎉 ผ่านด่านที่ ${this.journeyLevel}!` });
+      this._spawnScorePopup(window.innerWidth/2, window.innerHeight/2, { type: 'positive', score: 3, label: `🎉 ผ่านด่านที่ ${this.journeyLevel}! (+${sc} คะแนน)` });
       
       await new Promise(r => setTimeout(r, 2000));
       this.journeyLevel++;
