@@ -5814,6 +5814,8 @@ class App {
     this.dom.journeySlotsContainer.appendChild(startBtn);
 
     this.journeyStartHoldTime = 0;
+    this.journeyDeleteHoldTime = 0;
+    this.journeyDeleteHoverIdx = -1;
     this.journeyBlocks = [];
     this.journeyLastSpawn = 0;
   }
@@ -5991,28 +5993,73 @@ class App {
       }
     }
 
+    // 2. Check Delete Block hold (3 seconds) outside cursor loop
+    let hoveredDeleteIdx = -1;
+    for (let i = 0; i < slots.length; i++) {
+      if (this.journeyState.answers[i]) {
+        const sRect = slots[i].getBoundingClientRect();
+        const sx = sRect.left + sRect.width / 2;
+        const sy = sRect.top + sRect.height / 2;
+        
+        let isHovered = false;
+        for (let c of cursors) {
+          if (c.active && (c.isFist || c.isPinching) && Math.hypot(c.x - sx, c.y - sy) < 45) {
+            isHovered = true;
+            break;
+          }
+        }
+        
+        if (isHovered) {
+          hoveredDeleteIdx = i;
+          break; // Only one block deleted at a time
+        }
+      }
+    }
+
     let layoutChanged = false;
+
+    if (hoveredDeleteIdx !== -1) {
+      if (this.journeyDeleteHoverIdx !== hoveredDeleteIdx) {
+        // Reset old block opacity if we switched
+        if (this.journeyDeleteHoverIdx !== -1 && slots[this.journeyDeleteHoverIdx]) {
+           const oldImg = slots[this.journeyDeleteHoverIdx].querySelector('img');
+           if (oldImg) oldImg.style.opacity = 1;
+        }
+        this.journeyDeleteHoverIdx = hoveredDeleteIdx;
+        this.journeyDeleteHoldTime = 0;
+      }
+      
+      this.journeyDeleteHoldTime += 16;
+      const img = slots[hoveredDeleteIdx].querySelector('img');
+      if (img) {
+        const pct = Math.min(100, (this.journeyDeleteHoldTime / 3000) * 100);
+        img.style.opacity = 1 - (pct / 100);
+      }
+      
+      if (this.journeyDeleteHoldTime >= 3000) {
+        this.journeyState.answers.splice(hoveredDeleteIdx, 1);
+        layoutChanged = true;
+        this.sound.playTapNegative();
+        this.journeyDeleteHoldTime = 0;
+        this.journeyDeleteHoverIdx = -1;
+      }
+    } else {
+      if (this.journeyDeleteHoldTime > 0) {
+        this.journeyDeleteHoldTime = Math.max(0, this.journeyDeleteHoldTime - 32);
+        if (this.journeyDeleteHoverIdx !== -1 && slots[this.journeyDeleteHoverIdx]) {
+           const img = slots[this.journeyDeleteHoverIdx].querySelector('img');
+           if (img) {
+             const pct = Math.min(100, (this.journeyDeleteHoldTime / 3000) * 100);
+             img.style.opacity = 1 - (pct / 100);
+           }
+        }
+      } else {
+        this.journeyDeleteHoverIdx = -1;
+      }
+    }
 
     for (let c of cursors) {
       if (!c.active) continue;
-
-      // 2. Fist / Pinch over a filled slot to DELETE the block and shift left
-      if (!layoutChanged && (c.isFist || c.isPinching)) {
-        for (let i = 0; i < slots.length; i++) {
-          if (this.journeyState.answers[i]) {
-            const sRect = slots[i].getBoundingClientRect();
-            const sx = sRect.left + sRect.width / 2;
-            const sy = sRect.top + sRect.height / 2;
-
-            if (Math.hypot(c.x - sx, c.y - sy) < 45) {
-              this.journeyState.answers.splice(i, 1); // Remove from array, shifting rest left
-              layoutChanged = true;
-              this.sound.playTapNegative();
-              break;
-            }
-          }
-        }
-      }
 
       // 3. Touch/Hover Direction Block to AUTO-FILL the next empty slot
       if (!layoutChanged) {
