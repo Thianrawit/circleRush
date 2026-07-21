@@ -30,6 +30,9 @@ let newHtml = html.replace('<link rel="stylesheet" href="css/styles.css">', '<st
 // Inject JS
 newHtml = newHtml.replace('<script type="module" src="js/app.js"></script>', '<script>\n' + combinedJs + '\n</script>');
 
+// Save to bundle.js to keep in sync
+fs.writeFileSync(path.join(dir, 'js/bundle.js'), combinedJs);
+
 // Save to single.html
 fs.writeFileSync(path.join(dir, 'single.html'), newHtml);
 console.log('Successfully created single.html!');

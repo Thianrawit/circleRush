@@ -1631,7 +1631,7 @@ class App {
       const diff = Math.abs(hand0Y - hand1Y);
 
       // Use settings for hits per score and height diff
-      const minHeightDiff = parseFloat(this.dom.mini67Height?.value || 0.02);
+      const minHeightDiff = parseFloat(this.dom.mini67Height?.value || 0.00);
       const hitsPerScore = parseInt(this.dom.mini67Hits?.value || 1);
 
       // Need at least minHeightDiff normalized difference to count as alternation
