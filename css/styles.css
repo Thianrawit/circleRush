@@ -943,6 +943,7 @@ body.no-animations * {
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
+  position: relative;
 }
 
 .journey-slot.active {
@@ -955,6 +956,13 @@ body.no-animations * {
 .journey-slot.filled {
   border: 2px solid #60a5fa;
   border-style: solid;
+}
+
+.journey-slot.deleting {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
+  transform: scale(1.1);
 }
 
 .journey-slot img {

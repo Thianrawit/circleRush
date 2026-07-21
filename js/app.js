@@ -4507,12 +4507,13 @@ class App {
 
     if (hoveredDeleteIdx !== -1) {
       if (this.journeyDeleteHoverIdx !== hoveredDeleteIdx) {
-        // Reset old block opacity if we switched
+        // Reset old block opacity and glowing effect if we switched
         if (this.journeyDeleteHoverIdx !== -1 && slots[this.journeyDeleteHoverIdx]) {
            const oldImg = slots[this.journeyDeleteHoverIdx].querySelector('img');
            if (oldImg) oldImg.style.opacity = 1;
            const oldTimer = slots[this.journeyDeleteHoverIdx].querySelector('.delete-timer');
            if (oldTimer) oldTimer.remove();
+           slots[this.journeyDeleteHoverIdx].classList.remove('deleting');
         }
         this.journeyDeleteHoverIdx = hoveredDeleteIdx;
         this.journeyDeleteHoldTime = 0;
@@ -4520,6 +4521,8 @@ class App {
       
       this.journeyDeleteHoldTime += 16;
       
+      slots[hoveredDeleteIdx].classList.add('deleting'); // Add red glow
+
       const img = slots[hoveredDeleteIdx].querySelector('img');
       if (img) {
         const pct = Math.min(100, (this.journeyDeleteHoldTime / 3000) * 100);
@@ -4540,6 +4543,7 @@ class App {
         timerDiv.style.fontWeight = '900';
         timerDiv.style.pointerEvents = 'none';
         timerDiv.style.textShadow = '2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 0px 0px 5px rgba(0,0,0,0.5)';
+        timerDiv.style.zIndex = '10'; // ensure it's above the image
         slots[hoveredDeleteIdx].appendChild(timerDiv);
       }
       const remainMs = 3000 - this.journeyDeleteHoldTime;
@@ -4550,6 +4554,7 @@ class App {
         layoutChanged = true;
         this.sound.playTapNegative();
         this.journeyDeleteHoldTime = 0;
+        slots[hoveredDeleteIdx].classList.remove('deleting');
         this.journeyDeleteHoverIdx = -1;
       }
     } else {
@@ -4569,12 +4574,14 @@ class App {
              }
            } else {
              if (timerDiv) timerDiv.remove();
+             slots[this.journeyDeleteHoverIdx].classList.remove('deleting');
            }
         }
       } else {
         if (this.journeyDeleteHoverIdx !== -1 && slots[this.journeyDeleteHoverIdx]) {
            const timerDiv = slots[this.journeyDeleteHoverIdx].querySelector('.delete-timer');
            if (timerDiv) timerDiv.remove();
+           slots[this.journeyDeleteHoverIdx].classList.remove('deleting');
         }
         this.journeyDeleteHoverIdx = -1;
       }
