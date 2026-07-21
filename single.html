@@ -8072,51 +8072,47 @@ class App {
         character: 'boy', startX: 0, startY: 0, goalX: 4, goalY: 0, goalImg: 'boy_house.png',
         item: null, itemX: -1, itemY: -1,
         obstacles: [
-          {x: 1, y: 1, img: 'stone.png'}, {x: 2, y: 1, img: 'stone.png'}, {x: 3, y: 1, img: 'forest.png'},
-          {x: 0, y: 2, img: 'dog1.png'}, {x: 2, y: 2, img: 'forest.png'}, {x: 4, y: 2, img: 'stone.png'},
-          {x: 1, y: 3, img: 'dog2.png'}, {x: 3, y: 3, img: 'stone.png'}, {x: 2, y: 4, img: 'forest.png'}
+          {x: 2, y: 0, img: 'dog1.png'}, {x: 1, y: 2, img: 'forest.png'}, {x: 2, y: 2, img: 'box1.png'},
+          {x: 4, y: 1, img: 'stone.png'}, {x: 3, y: 2, img: 'box2.png'}
         ],
-        steps: 4, instructions: "พา 'กาน' เดินไปบ้านของตัวเอง"
+        steps: 10, instructions: "พา 'กาน' เดินไปบ้านของตัวเอง"
       },
       {
         character: 'girl', startX: 4, startY: 4, goalX: 4, goalY: 0, goalImg: 'boy_house.png',
         item: null, itemX: -1, itemY: -1,
         obstacles: [
-          {x: 3, y: 4, img: 'stone.png'}, {x: 3, y: 3, img: 'forest.png'}, {x: 3, y: 2, img: 'dog1.png'},
-          {x: 3, y: 1, img: 'stone.png'}, {x: 2, y: 3, img: 'forest.png'}, {x: 1, y: 2, img: 'dog2.png'},
-          {x: 2, y: 0, img: 'stone.png'}, {x: 0, y: 1, img: 'forest.png'}
+          {x: 4, y: 3, img: 'dog1.png'}, {x: 3, y: 1, img: 'box1.png'}, {x: 2, y: 4, img: 'forest.png'},
+          {x: 2, y: 1, img: 'box2.png'}, {x: 3, y: 0, img: 'stone.png'}
         ],
-        steps: 4, instructions: "พา 'เหมย' เดินไปบ้านของกาน"
+        steps: 10, instructions: "พา 'เหมย' เดินไปบ้านของกาน"
       },
       {
         character: 'boy', startX: 0, startY: 4, goalX: 2, goalY: 0, goalImg: 'gilr_house.png',
         item: 'kapow.png', itemX: 2, itemY: 4,
         obstacles: [
-          {x: 0, y: 3, img: 'stone.png'}, {x: 1, y: 3, img: 'forest.png'}, {x: 1, y: 2, img: 'forest.png'},
-          {x: 3, y: 4, img: 'dog2.png'}, {x: 3, y: 3, img: 'stone.png'}, {x: 3, y: 2, img: 'forest.png'},
-          {x: 1, y: 0, img: 'dog1.png'}, {x: 4, y: 1, img: 'stone.png'}
+          {x: 3, y: 4, img: 'dog2.png'}, {x: 2, y: 2, img: 'box1.png'}, {x: 3, y: 3, img: 'stone.png'},
+          {x: 1, y: 0, img: 'forest.png'}, {x: 3, y: 1, img: 'box2.png'}, {x: 0, y: 3, img: 'box1.png'}
         ],
-        steps: 6, instructions: "พา 'กาน' ไปเก็บกะเพรา และไปบ้านเหมย"
+        steps: 10, instructions: "พา 'กาน' ไปเก็บกะเพรา และไปบ้านเหมย"
       },
       {
         character: 'girl', startX: 0, startY: 0, goalX: 4, goalY: 2, goalImg: 'school.png',
         item: 'cake.png', itemX: 0, itemY: 2,
         obstacles: [
-          {x: 1, y: 0, img: 'forest.png'}, {x: 2, y: 0, img: 'stone.png'}, {x: 1, y: 1, img: 'dog1.png'},
-          {x: 2, y: 1, img: 'stone.png'}, {x: 3, y: 1, img: 'forest.png'}, {x: 1, y: 3, img: 'dog1.png'},
-          {x: 2, y: 3, img: 'stone.png'}, {x: 3, y: 3, img: 'forest.png'}, {x: 4, y: 1, img: 'dog2.png'}
+          {x: 1, y: 1, img: 'dog1.png'}, {x: 1, y: 4, img: 'box2.png'}, {x: 2, y: 2, img: 'stone.png'},
+          {x: 3, y: 1, img: 'forest.png'}, {x: 2, y: 0, img: 'box1.png'}, {x: 4, y: 3, img: 'box2.png'}
         ],
-        steps: 6, instructions: "พา 'เหมย' ไปเก็บเค้ก และไปโรงเรียน"
+        steps: 10, instructions: "พา 'เหมย' ไปเก็บเค้ก และไปโรงเรียน"
       },
       {
         character: 'boy', startX: 4, startY: 4, goalX: 0, goalY: 0, goalImg: 'school.png',
         item: 'noodle.png', itemX: 4, itemY: 0,
         obstacles: [
-          {x: 3, y: 4, img: 'stone.png'}, {x: 2, y: 3, img: 'dog2.png'}, {x: 2, y: 2, img: 'dog2.png'},
-          {x: 3, y: 2, img: 'forest.png'}, {x: 3, y: 1, img: 'forest.png'}, {x: 1, y: 2, img: 'stone.png'},
-          {x: 1, y: 1, img: 'dog1.png'}, {x: 0, y: 3, img: 'stone.png'}, {x: 0, y: 2, img: 'forest.png'}
+          {x: 3, y: 4, img: 'dog2.png'}, {x: 3, y: 2, img: 'box1.png'}, {x: 3, y: 1, img: 'stone.png'},
+          {x: 1, y: 0, img: 'box2.png'}, {x: 2, y: 2, img: 'forest.png'}, {x: 1, y: 2, img: 'box1.png'},
+          {x: 0, y: 2, img: 'box2.png'}
         ],
-        steps: 8, instructions: "พา 'กาน' ไปเก็บก๋วยเตี๋ยว และไปโรงเรียน"
+        steps: 10, instructions: "พา 'กาน' ไปเก็บก๋วยเตี๋ยว และไปโรงเรียน"
       }
     ];
 
