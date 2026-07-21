@@ -4455,7 +4455,8 @@ class App {
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
           
-          if (Math.hypot(c.x - cx, c.y - cy) < 50) {
+          // Require isFist or isPinching to grab
+          if ((c.isFist || c.isPinching) && Math.hypot(c.x - cx, c.y - cy) < 60) {
             b.grabbed = true;
             this.journeyGrabbedBlock = b;
             grabbedThisFrame = true;
@@ -4465,12 +4466,17 @@ class App {
           }
         }
       }
+    }
 
-      // Update grabbed block
-      if (this.journeyGrabbedBlock && this.journeyGrabbedBlock.grabbed) {
-        const b = this.journeyGrabbedBlock;
-        b.el.style.left = `${c.x}px`;
-        b.el.style.top = `${c.y}px`;
+    // Update and drag grabbed block, or release if fist/pinch is released
+    if (this.journeyGrabbedBlock) {
+      const b = this.journeyGrabbedBlock;
+      const activeGrabbingCursor = cursors.find(c => c.active && (c.isFist || c.isPinching));
+      
+      if (activeGrabbingCursor) {
+        // Drag
+        b.el.style.left = `${activeGrabbingCursor.x}px`;
+        b.el.style.top = `${activeGrabbingCursor.y}px`;
         
         // Highlight slots
         const slots = document.querySelectorAll('.journey-slot');
@@ -4478,49 +4484,46 @@ class App {
         
         for (let i = 0; i < slots.length; i++) {
           const rect = slots[i].getBoundingClientRect();
-          if (c.x >= rect.left && c.x <= rect.right && c.y >= rect.top && c.y <= rect.bottom) {
+          if (activeGrabbingCursor.x >= rect.left && activeGrabbingCursor.x <= rect.right && activeGrabbingCursor.y >= rect.top && activeGrabbingCursor.y <= rect.bottom) {
             slots[i].classList.add('active');
             break;
           }
         }
-      }
-    }
-
-    // Release block if hand not active
-    if (this.journeyGrabbedBlock && (!cursors[0].active && !cursors[1].active)) {
-      const b = this.journeyGrabbedBlock;
-      b.grabbed = false;
-      this.journeyGrabbedBlock = null;
-      b.el.style.transform = 'translate(-50%, -50%) scale(1)';
-      b.el.style.zIndex = '';
-      
-      const rect = b.el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      
-      const slots = document.querySelectorAll('.journey-slot');
-      let placed = false;
-      
-      for (let i = 0; i < slots.length; i++) {
-        const sRect = slots[i].getBoundingClientRect();
-        if (cx >= sRect.left && cx <= sRect.right && cy >= sRect.top && cy <= sRect.bottom) {
-          slots[i].innerHTML = `<img src="icon/journey/${b.dir}.png" />`;
-          slots[i].classList.remove('active');
-          slots[i].classList.add('filled');
-          this.journeyState.answers[i] = b.dir;
-          b.el.remove();
-          b.placedIndex = i;
-          placed = true;
-          this.sound.playTick();
-          break;
+      } else {
+        // Release block!
+        b.grabbed = false;
+        this.journeyGrabbedBlock = null;
+        b.el.style.transform = 'translate(-50%, -50%) scale(1)';
+        b.el.style.zIndex = '';
+        
+        const rect = b.el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        
+        const slots = document.querySelectorAll('.journey-slot');
+        let placed = false;
+        
+        for (let i = 0; i < slots.length; i++) {
+          const sRect = slots[i].getBoundingClientRect();
+          if (cx >= sRect.left && cx <= sRect.right && cy >= sRect.top && cy <= sRect.bottom) {
+            slots[i].innerHTML = `<img src="icon/journey/${b.dir}.png" />`;
+            slots[i].classList.remove('active');
+            slots[i].classList.add('filled');
+            this.journeyState.answers[i] = b.dir;
+            b.el.remove();
+            b.placedIndex = i;
+            placed = true;
+            this.sound.playTick();
+            break;
+          }
         }
+        
+        if (!placed) {
+          b.el.remove();
+          b.placedIndex = -1;
+        }
+        slots.forEach(s => s.classList.remove('active'));
       }
-      
-      if (!placed) {
-        b.el.remove();
-        b.placedIndex = -1;
-      }
-      slots.forEach(s => s.classList.remove('active'));
     }
   }
 

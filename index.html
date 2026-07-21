@@ -1118,19 +1118,17 @@
         <div class="journey-instruction-box glass-strong p-3 rounded-xl mb-4 w-full max-w-[400px] text-center border-2 border-blue-400/50">
           <p id="journey-instruction-text" class="text-white font-bold text-lg leading-tight">พาเด็กกลับบ้าน</p>
         </div>
-        <div id="journey-grid" class="journey-grid bg-white/10 rounded-2xl p-2 border-2 border-white/20 shadow-lg relative">
+        <div id="journey-grid" class="journey-grid bg-white/10 rounded-2xl p-2 border-2 border-white/20 shadow-lg relative mb-6">
           <!-- 5x5 grid cells injected via JS -->
+        </div>
+        
+        <!-- Answer Slots -->
+        <div id="journey-slots-container" class="glass-strong p-4 rounded-3xl flex flex-wrap justify-center items-center gap-3 w-full max-w-[550px] border border-white/20 shadow-[0_10px_40px_rgba(0,0,0,0.5)] pointer-events-auto">
+          <!-- Slots injected via JS -->
         </div>
       </div>
       <!-- Right: Spawn Area (Transparent) -->
       <div class="journey-spawn-area flex-1 relative pointer-events-none"></div>
-    </div>
-
-    <!-- Bottom: Answer Slots -->
-    <div class="absolute bottom-10 left-0 w-full flex flex-col items-center pointer-events-none z-50">
-      <div id="journey-slots-container" class="glass-strong p-4 rounded-3xl flex flex-wrap justify-center gap-2 max-w-[90%] border border-white/20 shadow-[0_10px_40px_rgba(0,0,0,0.5)] pointer-events-auto">
-        <!-- Slots injected via JS -->
-      </div>
     </div>
     
     <!-- Submit circle container -->
