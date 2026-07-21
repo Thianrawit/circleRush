@@ -225,6 +225,7 @@ class App {
       journeyGrid: document.getElementById('journey-grid'),
       journeySlotsContainer: document.getElementById('journey-slots-container'),
       journeySubmitContainer: document.getElementById('journey-submit-container'),
+      journeySkipBtn: document.getElementById('journey-skip-btn'),
 
       effScorePos: document.getElementById('eff-score-pos'),
       effScoreNeg: document.getElementById('eff-score-neg'),
@@ -800,6 +801,17 @@ class App {
     this.dom.testEffCopy?.addEventListener('click', () => startTest('copy'));
     this.dom.testEffFlow?.addEventListener('click', () => startTest('flow'));
     this.dom.testEffJourney?.addEventListener('click', () => startTest('journey'));
+    this.dom.journeySkipBtn?.addEventListener('click', () => {
+      if (!this.journeyGameActive) return;
+      this.sound.playTick();
+      document.querySelectorAll('.journey-block').forEach(el => el.remove());
+      this.journeyLevel++;
+      if (this.journeyLevel > 5) {
+        this._endJourneyGame(this.journeyScore);
+      } else {
+        this._setupJourneyLevel();
+      }
+    });
 
     this.dom.btnExitTestGame.addEventListener('click', () => {
       this.sound.playTick();
@@ -4246,7 +4258,7 @@ class App {
       {
         character: 'boy', startX: 4, startY: 4, goalX: 0, goalY: 0, goalImg: 'school.png',
         item: 'noodle.png', itemX: 4, itemY: 0,
-        obstacles: [{x: 2, y: 2, img: 'dog2.png'}, {x: 1, y: 0, img: 'stone.png'}, {x: 3, y: 1, img: 'forest.png'}, {x: 0, y: 3, img: 'stone.png'}],
+        obstacles: [{x: 2, y: 2, img: 'dog2.png'}, {x: 3, y: 1, img: 'forest.png'}, {x: 0, y: 3, img: 'stone.png'}],
         steps: 8, instructions: "พา 'กาน' ไปเก็บก๋วยเตี๋ยว และไปโรงเรียน"
       }
     ];
@@ -4619,6 +4631,7 @@ class App {
       this.dom.journeyScoreDisplay.textContent = this.journeyScore;
       
       this._showScoreLabel(this.dom.journeyScoreLabel, `+${sc} คะแนน`);
+      this._spawnScorePopup(this.viewportWidth/2, this.viewportHeight/2, { type: 'positive', value: `🎉 ผ่านด่านที่ ${this.journeyLevel}!` });
       
       await new Promise(r => setTimeout(r, 2000));
       this.journeyLevel++;
