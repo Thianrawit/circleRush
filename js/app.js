@@ -158,6 +158,9 @@ class App {
       effToggleClock: document.getElementById('eff-toggle-clock'),
       effRateMini: document.getElementById('eff-rate-mini'),
       effToggleMini: document.getElementById('eff-toggle-mini'),
+      mini67SettingsPanel: document.getElementById('mini67-settings-panel'),
+      mini67Hits: document.getElementById('mini67-hits'),
+      mini67Height: document.getElementById('mini67-height'),
       effRateMath: document.getElementById('eff-rate-math'),
       effToggleMath: document.getElementById('eff-toggle-math'),
       mathSettingsPanel: document.getElementById('math-settings-panel'),
@@ -278,6 +281,7 @@ class App {
       frozenBadge: document.getElementById('frozen-badge'),
 
       // Minigame
+      mini67RuleText: document.getElementById('mini67-rule-text'),
       miniGameIntroOverlay: document.getElementById('minigame-intro-overlay'),
       miniGameIntroCountdown: document.getElementById('minigame-intro-countdown'),
       miniGamePlayHud: document.getElementById('minigame-play-hud'),
@@ -574,6 +578,17 @@ class App {
         });
       }
     });
+
+    // Toggle Mini67 Settings Panel visibility
+    if (this.dom.effToggleMini && this.dom.mini67SettingsPanel) {
+      this.dom.effToggleMini.addEventListener('change', () => {
+        if (this.dom.effToggleMini.checked) {
+          this.dom.mini67SettingsPanel.style.display = 'flex';
+        } else {
+          this.dom.mini67SettingsPanel.style.display = 'none';
+        }
+      });
+    }
 
     // Toggle Math Settings Panel visibility
     if (this.dom.effToggleMath && this.dom.mathSettingsPanel) {
@@ -1532,6 +1547,11 @@ class App {
     this.game._deactivateAll();
 
     // Show intro overlay
+    const hitsPerScore = parseInt(this.dom.mini67Hits?.value || 1);
+    if (this.dom.mini67RuleText) {
+      this.dom.mini67RuleText.textContent = `${hitsPerScore} ครั้ง = 1 คะแนน`;
+    }
+    
     this.dom.miniGameIntroOverlay.classList.add('active');
     this.dom.miniGameIntroCountdown.textContent = '10';
 
@@ -1610,8 +1630,12 @@ class App {
       const hand1Y = hand1Wrist.y;
       const diff = Math.abs(hand0Y - hand1Y);
 
-      // Need at least 0.02 normalized difference to count as alternation
-      if (diff > 0.02) {
+      // Use settings for hits per score and height diff
+      const minHeightDiff = parseFloat(this.dom.mini67Height?.value || 0.02);
+      const hitsPerScore = parseInt(this.dom.mini67Hits?.value || 1);
+
+      // Need at least minHeightDiff normalized difference to count as alternation
+      if (diff > minHeightDiff) {
         const currentHighHand = hand0Y < hand1Y ? 0 : 1;
 
         // Update hand visuals
@@ -1628,8 +1652,8 @@ class App {
           this.miniGameRaiseCount++;
           this.sound.playMiniGameCount();
 
-          // Calculate score: 10 raises = 1 point
-          const newScore = Math.floor(this.miniGameRaiseCount / 10);
+          // Calculate score based on settings
+          const newScore = Math.floor(this.miniGameRaiseCount / hitsPerScore);
           if (newScore !== this.miniGameScore) {
             this.miniGameScore = newScore;
             this.game.score += 1; // Add to main game score
@@ -2315,7 +2339,14 @@ class App {
           if(this.dom.effRateClock) this.dom.effRateClock.value = s.effect.rateClock ?? 40;
           if(this.dom.effToggleClock) this.dom.effToggleClock.checked = s.effect.toggleClock ?? true;
           if(this.dom.effRateMini) this.dom.effRateMini.value = s.effect.rateMini ?? 20;
-          if(this.dom.effToggleMini) this.dom.effToggleMini.checked = s.effect.toggleMini ?? true;
+          if(this.dom.effToggleMini) {
+            this.dom.effToggleMini.checked = s.effect.toggleMini ?? true;
+            if (this.dom.mini67SettingsPanel) {
+              this.dom.mini67SettingsPanel.style.display = this.dom.effToggleMini.checked ? 'flex' : 'none';
+            }
+          }
+          if(this.dom.mini67Hits) this.dom.mini67Hits.value = s.effect.mini67Hits ?? 1;
+          if(this.dom.mini67Height) this.dom.mini67Height.value = s.effect.mini67Height ?? 0.02;
           if(this.dom.effRateMath) this.dom.effRateMath.value = s.effect.rateMath ?? 20;
           if(this.dom.effToggleMath) {
             this.dom.effToggleMath.checked = s.effect.toggleMath ?? true;
@@ -2414,6 +2445,8 @@ class App {
         toggleClock: this.dom.effToggleClock?.checked ?? true,
         rateMini: parseInt(this.dom.effRateMini?.value || 20),
         toggleMini: this.dom.effToggleMini?.checked ?? true,
+        mini67Hits: parseInt(this.dom.mini67Hits?.value || 1),
+        mini67Height: parseFloat(this.dom.mini67Height?.value || 0.02),
         rateMath: parseInt(this.dom.effRateMath?.value || 20),
         toggleMath: this.dom.effToggleMath?.checked ?? true,
         rateCopy: parseInt(this.dom.effRateCopy?.value || 20),
@@ -2484,6 +2517,8 @@ class App {
         toggleClock: this.dom.effToggleClock?.checked ?? true,
         rateMini: parseInt(this.dom.effRateMini?.value || 20),
         toggleMini: this.dom.effToggleMini?.checked ?? true,
+        mini67Hits: parseInt(this.dom.mini67Hits?.value || 1),
+        mini67Height: parseFloat(this.dom.mini67Height?.value || 0.02),
         rateMath: parseInt(this.dom.effRateMath?.value || 20),
         toggleMath: this.dom.effToggleMath?.checked ?? true,
         rateCopy: parseInt(this.dom.effRateCopy?.value || 20),
@@ -3190,11 +3225,11 @@ class App {
 
     if (this.flowGamePhase === 'play') {
       this._handleFlowPlay(cursors, now);
-      return;
-    }
-
-    if (this.flowGamePhase === 'submit_hold') {
-      this._handleFlowSubmitHold(cursors, now);
+      
+      const allFilled = this.flowSlots.every(s => s.filled);
+      if (allFilled) {
+        this._handleFlowSubmitHold(cursors, now);
+      }
       return;
     }
 
@@ -3677,10 +3712,13 @@ class App {
     const allFilled = this.flowSlots.every(s => s.filled);
 
     if (allFilled && this.dom.flowSubmitContainer.style.display === 'none') {
-      // Show submit circle
+      // Show submit circle but stay in 'play' phase to allow editing
       this._showFlowSubmitCircle();
-      this.flowGamePhase = 'submit_hold';
-      return;
+    } else if (!allFilled && this.dom.flowSubmitContainer.style.display !== 'none') {
+      // Hide submit circle if a block is removed
+      this.dom.flowSubmitContainer.style.display = 'none';
+      this.dom.flowSubmitContainer.innerHTML = '';
+      this.flowIsHoveringSubmit = false;
     }
 
     // Drag logic: grab block with grab when within range

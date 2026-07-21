@@ -365,6 +365,21 @@
         </div>
       </div>
 
+      <!-- Mini 67 Settings Panel -->
+      <div id="mini67-settings-panel" class="glass p-4 w-full mb-4 flex flex-col gap-4 transition-all duration-300">
+        <h3 class="text-xs font-bold text-purple-400 mb-1">ตั้งค่ามินิเกม 67</h3>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="text-white/70 text-[10px] font-bold mb-1 block">จำนวนครั้ง (ต่อคะแนน)</label>
+            <input type="number" id="mini67-hits" class="glass-input w-full px-2 py-1 text-sm font-bold" value="1" min="1">
+          </div>
+          <div class="flex-1">
+            <label class="text-white/70 text-[10px] font-bold mb-1 block">ความสูงในการยกมือ</label>
+            <input type="number" id="mini67-height" class="glass-input w-full px-2 py-1 text-sm font-bold" value="0.02" step="0.01" min="0.01">
+          </div>
+        </div>
+      </div>
+
       <!-- Math Minigame Settings Panel -->
       <div id="math-settings-panel" class="glass p-4 w-full mb-4 flex flex-col gap-4 transition-all duration-300">
         <h3 class="text-xs font-bold text-yellow-400 mb-1">ตั้งค่ามินิเกมคณิตศาสตร์</h3>
@@ -743,7 +758,7 @@
     <div class="minigame-67-big" id="minigame-67-big">67</div>
     <div class="minigame-rules">
       <h3>🎮 มินิเกม 67</h3>
-      <p>ให้ผู้เล่นทำท่า 67 ให้มากที่สุด<br>10 ครั้ง = 1 คะแนน</p>
+      <p>ให้ผู้เล่นทำท่า 67 ให้มากที่สุด<br><span id="mini67-rule-text">10 ครั้ง = 1 คะแนน</span></p>
       <p style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.4)">ยกมือซ้ายและขวาสลับกันขึ้นลง</p>
     </div>
     <div class="minigame-countdown-text" id="minigame-intro-countdown">10</div>
