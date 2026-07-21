@@ -4256,14 +4256,10 @@ class App {
     this._renderJourneySlots();
     
     // Setup submit circle
-    this.dom.journeySubmitContainer.style.display = 'block';
-    this.dom.journeySubmitContainer.innerHTML = '';
     const startBtn = document.createElement('div');
     startBtn.className = 'journey-start-btn';
     startBtn.innerHTML = `เริ่ม<div class="journey-start-progress" id="journey-start-prog"></div>`;
-    startBtn.style.left = `${this.viewportWidth - 100}px`;
-    startBtn.style.top = `${this.viewportHeight - 100}px`;
-    this.dom.journeySubmitContainer.appendChild(startBtn);
+    this.dom.journeySlotsContainer.appendChild(startBtn);
 
     this.journeyStartHoldTime = 0;
     this.journeyBlocks = [];
@@ -4334,26 +4330,45 @@ class App {
   _spawnJourneyBlocks(now) {
     if (now - this.journeyLastSpawn > 5000) {
       this.journeyLastSpawn = now;
+
+      // Remove old journey blocks that are not grabbed and not placed
+      document.querySelectorAll('.journey-block').forEach(el => {
+        const isGrabbed = this.journeyGrabbedBlock && this.journeyGrabbedBlock.el === el;
+        if (!isGrabbed) {
+          el.remove();
+        }
+      });
+
       this.journeyBlocks = [];
-      const spawnArea = document.querySelector('.journey-spawn-area');
-      if(spawnArea) spawnArea.innerHTML = '';
-      
       const dirs = ['up', 'down', 'left', 'right'];
+
+      // Divide right half of viewport into 4 non-overlapping quadrants
+      const rx = this.viewportWidth / 2;
+      const rw = this.viewportWidth / 2;
+      const startY = 120;
+      const endY = this.viewportHeight - 220;
+      const hY = endY - startY;
+
+      const centers = [
+        { x: rx + rw * 0.25, y: startY + hY * 0.25 },
+        { x: rx + rw * 0.75, y: startY + hY * 0.25 },
+        { x: rx + rw * 0.25, y: startY + hY * 0.75 },
+        { x: rx + rw * 0.75, y: startY + hY * 0.75 }
+      ];
+
+      // Shuffle centers to randomize positions
+      centers.sort(() => Math.random() - 0.5);
       
       dirs.forEach((dir, i) => {
         const block = document.createElement('div');
         block.className = 'journey-block';
         block.innerHTML = `<img src="icon/journey/${dir}.png" />`;
         
-        // Random position in right half of screen
-        const padding = 60;
-        const startX = this.viewportWidth / 2 + padding;
-        const endX = this.viewportWidth - padding;
-        const startY = 100 + padding;
-        const endY = this.viewportHeight - 200 - padding;
-        
-        const x = startX + Math.random() * (endX - startX);
-        const y = startY + Math.random() * (endY - startY);
+        // Add minor random jitter within quadrant
+        const jitterX = (Math.random() - 0.5) * 30;
+        const jitterY = (Math.random() - 0.5) * 30;
+        const x = centers[i].x + jitterX;
+        const y = centers[i].y + jitterY;
         
         block.style.left = `${x}px`;
         block.style.top = `${y}px`;
@@ -4372,16 +4387,6 @@ class App {
           placedIndex: -1
         });
       });
-      
-      // Cleanup old blocks from DOM
-      setTimeout(() => {
-        if (!this.journeyGameActive || this.journeyState.isAnimating) return;
-        this.journeyBlocks.forEach(b => {
-          if (!b.grabbed && b.placedIndex === -1 && b.el.parentNode) {
-            b.el.parentNode.removeChild(b.el);
-          }
-        });
-      }, 4900);
     }
   }
 
@@ -4512,13 +4517,12 @@ class App {
 
   async _executeJourneyPath() {
     this.journeyState.isAnimating = true;
-    this.dom.journeySubmitContainer.style.display = 'none';
+    const startBtn = document.querySelector('.journey-start-btn');
+    if (startBtn) startBtn.style.display = 'none';
     this.sound.playPositive();
     
     // Clear blocks
-    this.journeyBlocks.forEach(b => {
-      if (b.el && b.el.parentNode) b.el.remove();
-    });
+    document.querySelectorAll('.journey-block').forEach(el => el.remove());
     this.journeyBlocks = [];
     
     const d = this.journeyCurrentData;
@@ -4618,9 +4622,7 @@ class App {
     this.game.deactivateFreeze();
     
     // Clear blocks
-    this.journeyBlocks.forEach(b => {
-      if (b.el && b.el.parentNode) b.el.remove();
-    });
+    document.querySelectorAll('.journey-block').forEach(el => el.remove());
     
     if (this.isTestMode) {
       this.showScreen('test');
