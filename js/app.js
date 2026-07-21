@@ -194,6 +194,24 @@ class App {
       flowScore: document.getElementById('flow-score'),
       flowQcount: document.getElementById('flow-qcount'),
 
+      // Journey settings
+      effRateJourney: document.getElementById('eff-rate-journey'),
+      effToggleJourney: document.getElementById('eff-toggle-journey'),
+      journeySettingsPanel: document.getElementById('journey-settings-panel'),
+      journeyScore: document.getElementById('journey-score'),
+
+      // Journey UI
+      journeyIntroOverlay: document.getElementById('journey-intro-overlay'),
+      journeyIntroCountdown: document.getElementById('journey-intro-countdown'),
+      journeyPlayHud: document.getElementById('journey-play-hud'),
+      journeyLevelCount: document.getElementById('journey-level-count'),
+      journeyScoreDisplay: document.getElementById('journey-score-display'),
+      journeyScoreLabel: document.getElementById('journey-score-label'),
+      journeyInstructionText: document.getElementById('journey-instruction-text'),
+      journeyGrid: document.getElementById('journey-grid'),
+      journeySlotsContainer: document.getElementById('journey-slots-container'),
+      journeySubmitContainer: document.getElementById('journey-submit-container'),
+
       effScorePos: document.getElementById('eff-score-pos'),
       effScoreNeg: document.getElementById('eff-score-neg'),
       effScoreNegMin: document.getElementById('eff-score-neg-min'),
@@ -259,6 +277,7 @@ class App {
       testEffMath: document.getElementById('test-eff-math'),
       testEffCopy: document.getElementById('test-eff-copy'),
       testEffFlow: document.getElementById('test-eff-flow'),
+      testEffJourney: document.getElementById('test-eff-journey'),
       btnExitTestGame: document.getElementById('btn-exit-test-game'),
 
       // Calibration
@@ -574,6 +593,7 @@ class App {
       'mathOpAdd', 'mathOpSub', 'mathOpMul', 'mathOpDiv', 'mathOpPow', 'mathOpSqrt',
       'effRateCopy', 'copyScore', 'copyTime',
       'effRateFlow', 'flowScore', 'flowQcount',
+      'effRateJourney', 'journeyScore',
       'gfxCanvasScale', 'gfxCamRes', 'gfxDetectFps', 'gfxShowSkeleton', 'gfxAnimations'
     ];
     inputsToUpdate.forEach(key => {
@@ -620,6 +640,12 @@ class App {
     if (this.dom.effToggleFlow && this.dom.flowSettingsPanel) {
       this.dom.effToggleFlow.addEventListener('change', () => {
         this.dom.flowSettingsPanel.style.display = this.dom.effToggleFlow.checked ? 'flex' : 'none';
+      });
+    }
+
+    if (this.dom.effToggleJourney && this.dom.journeySettingsPanel) {
+      this.dom.effToggleJourney.addEventListener('change', () => {
+        this.dom.journeySettingsPanel.style.display = this.dom.effToggleJourney.checked ? 'flex' : 'none';
       });
     }
 
@@ -1089,6 +1115,8 @@ class App {
     this.miniGamePhase = '';
     this.mathGameActive = false;
     this.copyGameActive = false;
+    this.flowGameActive = false;
+    this.journeyGameActive = false;
 
     if (this.isTestMode) {
       this.dom.btnExitTestGame.classList.remove('hidden');
@@ -1215,6 +1243,11 @@ class App {
       }
       if (this.flowGameActive) {
         this._updateFlowGame(cursors);
+        this.animFrameId = requestAnimationFrame(loop);
+        return;
+      }
+      if (this.journeyGameActive) {
+        this._updateJourneyGame(cursors);
         this.animFrameId = requestAnimationFrame(loop);
         return;
       }
@@ -1486,6 +1519,8 @@ class App {
       this._startCopyGame();
     } else if (effectType === 'flow') {
       this._startFlowGame();
+    } else if (effectType === 'journey') {
+      this._startJourneyGame();
     }
   }
 
@@ -1512,6 +1547,9 @@ class App {
     } else if (hit.specialType === 'flow') {
       // Start Flowchart Minigame
       this._startFlowGame();
+    } else if (hit.specialType === 'journey') {
+      // Start Journey Minigame
+      this._startJourneyGame();
     }
   }
 
@@ -2414,6 +2452,14 @@ class App {
           }
           if(this.dom.flowScore) this.dom.flowScore.value = s.effect.flowScore ?? 5;
           if(this.dom.flowQcount) this.dom.flowQcount.value = s.effect.flowQcount ?? 4;
+          if(this.dom.effRateJourney) this.dom.effRateJourney.value = s.effect.rateJourney ?? 20;
+          if(this.dom.effToggleJourney) {
+            this.dom.effToggleJourney.checked = s.effect.toggleJourney ?? true;
+            if (this.dom.journeySettingsPanel) {
+              this.dom.journeySettingsPanel.style.display = this.dom.effToggleJourney.checked ? 'flex' : 'none';
+            }
+          }
+          if(this.dom.journeyScore) this.dom.journeyScore.value = s.effect.journeyScore ?? 20;
           if(this.dom.mathQCount1) {
             this.dom.mathQCount1.value = s.effect.mathQCount1 ?? 3;
             this.dom.mathQCount2.value = s.effect.mathQCount2 ?? 5;
@@ -2499,6 +2545,9 @@ class App {
         toggleFlow: this.dom.effToggleFlow?.checked ?? true,
         flowScore: parseInt(this.dom.flowScore?.value || 5),
         flowQcount: Math.min(6, Math.max(1, parseInt(this.dom.flowQcount?.value || 4))),
+        rateJourney: parseInt(this.dom.effRateJourney?.value || 20),
+        toggleJourney: this.dom.effToggleJourney?.checked ?? true,
+        journeyScore: parseInt(this.dom.journeyScore?.value || 20),
         mathQCount1: parseInt(this.dom.mathQCount1?.value || 3),
         mathQCount2: parseInt(this.dom.mathQCount2?.value || 5),
         mathQCount3: parseInt(this.dom.mathQCount3?.value || 10),
@@ -4114,6 +4163,465 @@ class App {
       this.dom.settingsPreviewBox.style.bottom = this.dom.inputMarginBottom.value + 'px';
       this.dom.settingsPreviewBox.style.left = this.dom.inputMarginHorizontal.value + 'px';
       this.dom.settingsPreviewBox.style.right = this.dom.inputMarginHorizontal.value + 'px';
+    }
+  }
+
+  // ====== JOURNEY MINIGAME ======
+
+  _startJourneyGame() {
+    this.journeyGameActive = true;
+    this.journeyLevel = 1;
+    this.journeyScore = 0;
+    this.game.clearCircles();
+
+    this.dom.journeyIntroOverlay.classList.add('active');
+    this.dom.journeyIntroCountdown.style.display = 'block';
+    
+    let countdown = 5;
+    this.dom.journeyIntroCountdown.textContent = countdown;
+    
+    const countInt = setInterval(() => {
+      countdown--;
+      if (countdown > 0) {
+        this.dom.journeyIntroCountdown.textContent = countdown;
+        this.sound.playTick();
+      } else {
+        clearInterval(countInt);
+        this.dom.journeyIntroOverlay.classList.remove('active');
+        this.dom.journeyPlayHud.classList.add('active');
+        this.sound.playPositive();
+        this._setupJourneyLevel();
+      }
+    }, 1000);
+  }
+
+  _setupJourneyLevel() {
+    // Generate Level Data
+    const levels = [
+      {
+        character: 'boy', startX: 0, startY: 0, goalX: 4, goalY: 0, goalImg: 'boy_house.png',
+        item: null, itemX: -1, itemY: -1,
+        obstacles: [{x: 2, y: 1, img: 'stone.png'}, {x: 3, y: 2, img: 'forest.png'}],
+        steps: 4, instructions: "พา 'กาน' เดินไปบ้านของตัวเอง"
+      },
+      {
+        character: 'girl', startX: 4, startY: 4, goalX: 4, goalY: 0, goalImg: 'boy_house.png',
+        item: null, itemX: -1, itemY: -1,
+        obstacles: [{x: 3, y: 2, img: 'dog1.png'}, {x: 2, y: 0, img: 'stone.png'}],
+        steps: 4, instructions: "พา 'เหมย' เดินไปบ้านของกาน"
+      },
+      {
+        character: 'boy', startX: 0, startY: 4, goalX: 2, goalY: 0, goalImg: 'gilr_house.png',
+        item: 'kapow.png', itemX: 2, itemY: 4,
+        obstacles: [{x: 1, y: 2, img: 'forest.png'}, {x: 3, y: 4, img: 'dog2.png'}],
+        steps: 6, instructions: "พา 'กาน' ไปเก็บกะเพรา และไปบ้านเหมย"
+      },
+      {
+        character: 'girl', startX: 0, startY: 0, goalX: 4, goalY: 2, goalImg: 'school.png',
+        item: 'cake.png', itemX: 0, itemY: 2,
+        obstacles: [{x: 2, y: 1, img: 'stone.png'}, {x: 1, y: 3, img: 'dog1.png'}, {x: 3, y: 3, img: 'forest.png'}],
+        steps: 6, instructions: "พา 'เหมย' ไปเก็บเค้ก และไปโรงเรียน"
+      },
+      {
+        character: 'boy', startX: 4, startY: 4, goalX: 0, goalY: 0, goalImg: 'school.png',
+        item: 'noodle.png', itemX: 4, itemY: 0,
+        obstacles: [{x: 2, y: 2, img: 'dog2.png'}, {x: 1, y: 0, img: 'stone.png'}, {x: 3, y: 1, img: 'forest.png'}, {x: 0, y: 3, img: 'stone.png'}],
+        steps: 8, instructions: "พา 'กาน' ไปเก็บก๋วยเตี๋ยว และไปโรงเรียน"
+      }
+    ];
+
+    if (this.journeyLevel > 5) {
+      this._endJourneyGame(this.journeyScore);
+      return;
+    }
+
+    this.journeyCurrentData = levels[this.journeyLevel - 1];
+    this.journeyState = {
+      x: this.journeyCurrentData.startX,
+      y: this.journeyCurrentData.startY,
+      itemCollected: false,
+      isAnimating: false,
+      answers: []
+    };
+
+    // Update UI
+    this.dom.journeyLevelCount.textContent = `ด่าน ${this.journeyLevel} / 5`;
+    this.dom.journeyInstructionText.textContent = this.journeyCurrentData.instructions;
+    
+    this._renderJourneyGrid();
+    this._renderJourneySlots();
+    
+    // Setup submit circle
+    this.dom.journeySubmitContainer.style.display = 'block';
+    this.dom.journeySubmitContainer.innerHTML = '';
+    const startBtn = document.createElement('div');
+    startBtn.className = 'journey-start-btn';
+    startBtn.innerHTML = `เริ่ม<div class="journey-start-progress" id="journey-start-prog"></div>`;
+    startBtn.style.left = `${this.viewportWidth - 100}px`;
+    startBtn.style.top = `${this.viewportHeight - 100}px`;
+    this.dom.journeySubmitContainer.appendChild(startBtn);
+
+    this.journeyStartHoldTime = 0;
+    this.journeyBlocks = [];
+    this.journeyLastSpawn = 0;
+  }
+
+  _renderJourneyGrid() {
+    const grid = this.dom.journeyGrid;
+    grid.innerHTML = '';
+    const d = this.journeyCurrentData;
+
+    for (let y = 0; y < 5; y++) {
+      for (let x = 0; x < 5; x++) {
+        const cell = document.createElement('div');
+        cell.className = 'journey-cell';
+        cell.id = `jcell-${x}-${y}`;
+
+        // Goal
+        if (x === d.goalX && y === d.goalY) {
+          const img = document.createElement('img');
+          img.src = `icon/journey/${d.goalImg}`;
+          img.className = 'journey-entity';
+          cell.appendChild(img);
+        }
+        // Item
+        if (d.item && x === d.itemX && y === d.itemY) {
+          const img = document.createElement('img');
+          img.src = `icon/journey/${d.item}`;
+          img.className = 'journey-entity';
+          img.id = 'journey-item-img';
+          cell.appendChild(img);
+        }
+        // Obstacles
+        const obs = d.obstacles.find(o => o.x === x && o.y === y);
+        if (obs) {
+          const img = document.createElement('img');
+          img.src = `icon/journey/${obs.img}`;
+          img.className = 'journey-entity';
+          cell.appendChild(img);
+        }
+        // Character
+        if (x === d.startX && y === d.startY) {
+          const img = document.createElement('img');
+          img.src = `icon/journey/${d.character}/${d.character}.png`;
+          img.className = 'journey-entity journey-character';
+          img.id = 'journey-char-img';
+          cell.appendChild(img);
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+  }
+
+  _renderJourneySlots() {
+    const container = this.dom.journeySlotsContainer;
+    container.innerHTML = '';
+    const numSlots = this.journeyCurrentData.steps <= 5 ? 5 : 10;
+    
+    for (let i = 0; i < numSlots; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'journey-slot';
+      slot.id = `jslot-${i}`;
+      container.appendChild(slot);
+    }
+  }
+
+  _spawnJourneyBlocks(now) {
+    if (now - this.journeyLastSpawn > 5000) {
+      this.journeyLastSpawn = now;
+      this.journeyBlocks = [];
+      const spawnArea = document.querySelector('.journey-spawn-area');
+      if(spawnArea) spawnArea.innerHTML = '';
+      
+      const dirs = ['up', 'down', 'left', 'right'];
+      
+      dirs.forEach((dir, i) => {
+        const block = document.createElement('div');
+        block.className = 'journey-block';
+        block.innerHTML = `<img src="icon/journey/${dir}.png" />`;
+        
+        // Random position in right half of screen
+        const padding = 60;
+        const startX = this.viewportWidth / 2 + padding;
+        const endX = this.viewportWidth - padding;
+        const startY = 100 + padding;
+        const endY = this.viewportHeight - 200 - padding;
+        
+        const x = startX + Math.random() * (endX - startX);
+        const y = startY + Math.random() * (endY - startY);
+        
+        block.style.left = `${x}px`;
+        block.style.top = `${y}px`;
+        
+        block.dataset.dir = dir;
+        block.dataset.id = `jblock-${i}`;
+        
+        document.body.appendChild(block);
+        this.journeyBlocks.push({
+          id: block.dataset.id,
+          dir: dir,
+          el: block,
+          x: x,
+          y: y,
+          grabbed: false,
+          placedIndex: -1
+        });
+      });
+      
+      // Cleanup old blocks from DOM
+      setTimeout(() => {
+        if (!this.journeyGameActive || this.journeyState.isAnimating) return;
+        this.journeyBlocks.forEach(b => {
+          if (!b.grabbed && b.placedIndex === -1 && b.el.parentNode) {
+            b.el.parentNode.removeChild(b.el);
+          }
+        });
+      }, 4900);
+    }
+  }
+
+  _updateJourneyGame(cursors) {
+    if (this.journeyState.isAnimating) return;
+    
+    const now = performance.now();
+    this._spawnJourneyBlocks(now);
+
+    // Answer logic
+    let grabbedThisFrame = false;
+
+    for (let c of cursors) {
+      if (!c.active) continue;
+
+      // Check Start button hold
+      const submitBtn = document.querySelector('.journey-start-btn');
+      if (submitBtn) {
+        const rect = submitBtn.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dist = Math.hypot(c.x - centerX, c.y - centerY);
+        
+        if (dist < 60) {
+          this.journeyStartHoldTime += 16;
+          const prog = document.getElementById('journey-start-prog');
+          if (prog) {
+            const pct = Math.min(100, (this.journeyStartHoldTime / 3000) * 100);
+            prog.style.clipPath = `polygon(50% 50%, 50% 0, ${pct > 12.5 ? '100% 0,' : ''} ${pct > 37.5 ? '100% 100%,' : ''} ${pct > 62.5 ? '0 100%,' : ''} ${pct > 87.5 ? '0 0,' : ''} ${this._getPolygonPoint(pct)})`;
+          }
+          
+          if (this.journeyStartHoldTime > 3000) {
+            this._executeJourneyPath();
+            return;
+          }
+        } else {
+          this.journeyStartHoldTime = 0;
+          const prog = document.getElementById('journey-start-prog');
+          if (prog) prog.style.clipPath = `polygon(50% 50%, 50% 0, 50% 0, 50% 0, 50% 0, 50% 0, 50% 0)`;
+        }
+      }
+
+      // Check block grab
+      if (!this.journeyGrabbedBlock && !grabbedThisFrame) {
+        for (let b of this.journeyBlocks) {
+          if (b.placedIndex !== -1) continue;
+          
+          const rect = b.el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          
+          if (Math.hypot(c.x - cx, c.y - cy) < 50) {
+            b.grabbed = true;
+            this.journeyGrabbedBlock = b;
+            grabbedThisFrame = true;
+            b.el.style.transform = 'translate(-50%, -50%) scale(1.2)';
+            b.el.style.zIndex = 1000;
+            break;
+          }
+        }
+      }
+
+      // Update grabbed block
+      if (this.journeyGrabbedBlock && this.journeyGrabbedBlock.grabbed) {
+        const b = this.journeyGrabbedBlock;
+        b.el.style.left = `${c.x}px`;
+        b.el.style.top = `${c.y}px`;
+        
+        // Highlight slots
+        const slots = document.querySelectorAll('.journey-slot');
+        slots.forEach(s => s.classList.remove('active'));
+        
+        for (let i = 0; i < slots.length; i++) {
+          const rect = slots[i].getBoundingClientRect();
+          if (c.x >= rect.left && c.x <= rect.right && c.y >= rect.top && c.y <= rect.bottom) {
+            slots[i].classList.add('active');
+            break;
+          }
+        }
+      }
+    }
+
+    // Release block if hand not active
+    if (this.journeyGrabbedBlock && (!cursors[0].active && !cursors[1].active)) {
+      const b = this.journeyGrabbedBlock;
+      b.grabbed = false;
+      this.journeyGrabbedBlock = null;
+      b.el.style.transform = 'translate(-50%, -50%) scale(1)';
+      b.el.style.zIndex = '';
+      
+      const rect = b.el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      
+      const slots = document.querySelectorAll('.journey-slot');
+      let placed = false;
+      
+      for (let i = 0; i < slots.length; i++) {
+        const sRect = slots[i].getBoundingClientRect();
+        if (cx >= sRect.left && cx <= sRect.right && cy >= sRect.top && cy <= sRect.bottom) {
+          slots[i].innerHTML = `<img src="icon/journey/${b.dir}.png" />`;
+          slots[i].classList.remove('active');
+          slots[i].classList.add('filled');
+          this.journeyState.answers[i] = b.dir;
+          b.el.remove();
+          b.placedIndex = i;
+          placed = true;
+          this.sound.playTick();
+          break;
+        }
+      }
+      
+      if (!placed) {
+        b.el.remove();
+        b.placedIndex = -1;
+      }
+      slots.forEach(s => s.classList.remove('active'));
+    }
+  }
+
+  _getPolygonPoint(pct) {
+    if (pct <= 12.5) return `${50 + (pct/12.5)*50}% 0`;
+    if (pct <= 37.5) return `100% ${(pct-12.5)/25*100}%`;
+    if (pct <= 62.5) return `${100 - (pct-37.5)/25*100}% 100%`;
+    if (pct <= 87.5) return `0 ${100 - (pct-62.5)/25*100}%`;
+    return `${(pct-87.5)/12.5*50}% 0`;
+  }
+
+  async _executeJourneyPath() {
+    this.journeyState.isAnimating = true;
+    this.dom.journeySubmitContainer.style.display = 'none';
+    this.sound.playPositive();
+    
+    // Clear blocks
+    this.journeyBlocks.forEach(b => {
+      if (b.el && b.el.parentNode) b.el.remove();
+    });
+    this.journeyBlocks = [];
+    
+    const d = this.journeyCurrentData;
+    const charImg = document.getElementById('journey-char-img');
+    if (!charImg) return;
+    
+    // Sequence
+    const ans = this.journeyState.answers;
+    let currX = d.startX;
+    let currY = d.startY;
+    let success = false;
+    let hitObstacle = false;
+    
+    for (let i = 0; i < ans.length; i++) {
+      if (!ans[i]) continue;
+      
+      // Update image
+      const dirMap = { 'up': 'back', 'down': 'walk', 'left': 'left', 'right': 'right' };
+      charImg.src = `icon/journey/${d.character}/${d.character}_${dirMap[ans[i]]}.png`;
+      
+      // Move
+      if (ans[i] === 'up') currY--;
+      else if (ans[i] === 'down') currY++;
+      else if (ans[i] === 'left') currX--;
+      else if (ans[i] === 'right') currX++;
+      
+      // Bounds check
+      if (currX < 0 || currX > 4 || currY < 0 || currY > 4) {
+        hitObstacle = true;
+        break;
+      }
+      
+      // Animate move to cell
+      const targetCell = document.getElementById(`jcell-${currX}-${currY}`);
+      targetCell.appendChild(charImg);
+      this.sound.playTick();
+      
+      await new Promise(r => setTimeout(r, 600));
+      
+      // Obstacle check
+      const isObstacle = d.obstacles.some(o => o.x === currX && o.y === currY);
+      if (isObstacle) {
+        hitObstacle = true;
+        break;
+      }
+      
+      // Item check
+      if (d.item && currX === d.itemX && currY === d.itemY && !this.journeyState.itemCollected) {
+        this.journeyState.itemCollected = true;
+        const itemImg = document.getElementById('journey-item-img');
+        if (itemImg) itemImg.remove();
+        this.sound.playPositive(); // Item sound
+        await new Promise(r => setTimeout(r, 400));
+      }
+      
+      // Goal check
+      if (currX === d.goalX && currY === d.goalY) {
+        if (!d.item || this.journeyState.itemCollected) {
+          success = true;
+          break;
+        } else {
+          // Reached goal but didn't get item
+          hitObstacle = true;
+          break;
+        }
+      }
+    }
+    
+    if (success) {
+      charImg.src = `icon/journey/${d.character}/${d.character}_fun.png`;
+      this.sound.playPositive();
+      const sc = parseInt(this.dom.journeyScore?.value || 20);
+      this.journeyScore += sc;
+      this.dom.journeyScoreDisplay.textContent = this.journeyScore;
+      
+      this._showScoreLabel(this.dom.journeyScoreLabel, `+${sc} คะแนน`);
+      
+      await new Promise(r => setTimeout(r, 2000));
+      this.journeyLevel++;
+      this._setupJourneyLevel();
+    } else {
+      charImg.src = `icon/journey/${d.character}/${d.character}_sad.png`;
+      this.sound.playComboFail5();
+      
+      // Popup "ไปไม่ถึงเส้นทาง"
+      this._spawnScorePopup(this.viewportWidth/2, this.viewportHeight/2, { type: 'negative', value: "ไปไม่ถึงเส้นทาง" });
+      
+      await new Promise(r => setTimeout(r, 2000));
+      // Retry same level
+      this._setupJourneyLevel();
+    }
+  }
+
+  _endJourneyGame(score) {
+    this.journeyGameActive = false;
+    this.dom.journeyPlayHud.classList.remove('active');
+    
+    // Clear blocks
+    this.journeyBlocks.forEach(b => {
+      if (b.el && b.el.parentNode) b.el.remove();
+    });
+    
+    if (this.isTestMode) {
+      this.showScreen('test');
+      this.dom.btnExitTestGame.classList.add('hidden');
+    } else {
+      this.game.addScore(score);
     }
   }
 

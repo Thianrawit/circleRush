@@ -363,6 +363,23 @@
             </label>
           </div>
         </div>
+        <!-- Journey Minigame -->
+        <div class="flex items-center justify-between mt-2">
+          <div class="flex items-center gap-3">
+            <img src="icon/journey/icon_journey.png" alt="Journey" class="w-12 h-12 object-contain drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]">
+            <div>
+              <div class="text-sm font-bold text-white/80">มินิเกมการเดินทาง</div>
+              <div class="text-[10px] text-white/40">พาเด็กกลับบ้านอย่างปลอดภัย</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="eff-rate-journey" class="glass-input w-16 px-1 py-1 text-center text-xs" min="0" max="100" value="20" title="โอกาสเกิด (%)">
+            <label class="toggle-switch">
+              <input type="checkbox" id="eff-toggle-journey" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
       </div>
 
       <!-- Mini 67 Settings Panel -->
@@ -451,6 +468,15 @@
             <label class="text-white/70 text-xs font-bold mb-1 block">จำนวนข้อ (1-6)</label>
             <input type="number" id="flow-qcount" class="glass-input w-full px-2 py-1 text-sm font-bold" value="4" min="1" max="6">
           </div>
+        </div>
+      </div>
+
+      <!-- Journey Minigame Settings Panel -->
+      <div id="journey-settings-panel" class="glass p-4 w-full mb-4 flex flex-col gap-4 transition-all duration-300">
+        <h3 class="text-xs font-bold text-blue-400 mb-1">ตั้งค่ามินิเกมการเดินทาง</h3>
+        <div>
+          <label class="text-white/70 text-xs font-bold mb-1 block">คะแนนต่อด่าน</label>
+          <input type="number" id="journey-score" class="glass-input w-full px-2 py-1 text-sm font-bold" value="20" min="1" max="100">
         </div>
       </div>
 
@@ -669,6 +695,10 @@
           <button id="test-eff-flow" class="btn-primary w-full text-xs py-2 flex flex-col items-center justify-center gap-1" style="background: linear-gradient(135deg, #16a34a 0%, #14532d 100%); border-color: #4ade80;">
             <span class="text-lg">📊</span>
             <span>ผังงาน</span>
+          </button>
+          <button id="test-eff-journey" class="btn-primary w-full text-xs py-2 flex flex-col items-center justify-center gap-1" style="background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%); border-color: #3b82f6;">
+            <span class="text-lg">🗺️</span>
+            <span>การเดินทาง</span>
           </button>
         </div>
       </div>
@@ -1049,6 +1079,62 @@
     </div>
     <!-- Submit circle container -->
     <div id="flow-submit-container" class="absolute inset-0 pointer-events-none z-50" style="display:none;"></div>
+  </div>
+
+  <!-- ==========================================
+       JOURNEY MINIGAME OVERLAYS
+       ========================================== -->
+  <!-- Journey Intro Phase -->
+  <div id="journey-intro-overlay" class="minigame-overlay">
+    <div class="minigame-rules" style="text-align:center; padding:40px 30px;">
+      <h3 style="color:#60a5fa; font-size:26px; margin-bottom:16px;">🗺️ มินิเกมการเดินทาง</h3>
+      <p style="font-size:20px; color:white; line-height:1.6; font-weight:600;">
+        หยิบบล็อคทางเดิน เพื่อให้เด็กทั้ง 2 คน<br>ไปถึงจุดหมายอย่างปลอดภัย
+      </p>
+    </div>
+    <div class="minigame-countdown-text" id="journey-intro-countdown">5</div>
+  </div>
+
+  <!-- Journey Play HUD -->
+  <div id="journey-play-hud" class="minigame-play-hud pointer-events-none">
+    <!-- Header -->
+    <div style="position: absolute; top: 20px; left: 20px; z-index: 52;">
+      <div class="glass px-4 py-2 flex flex-col items-center w-[130px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider" id="journey-level-count">ด่าน 1 / 5</span>
+        <div id="journey-score-display" class="game-score-display" style="font-size:24px; background:linear-gradient(135deg,#93c5fd,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">0</div>
+      </div>
+    </div>
+    <div class="mg-score-area">
+      <div class="glass px-4 py-2 flex flex-col items-end w-[100px]">
+        <span class="text-white/50 text-[10px] font-bold uppercase tracking-wider">Journey</span>
+        <div style="font-size:14px; color:#60a5fa; font-weight:700;" id="journey-score-label">+0 คะแนน</div>
+      </div>
+    </div>
+    
+    <!-- Game Board -->
+    <div class="journey-board pointer-events-none w-full h-full flex flex-row">
+      <!-- Left: Preview Grid -->
+      <div class="journey-preview-container flex-1 flex flex-col items-center justify-center pt-24 pb-10 px-4">
+        <div class="journey-instruction-box glass-strong p-3 rounded-xl mb-4 w-full max-w-[400px] text-center border-2 border-blue-400/50">
+          <p id="journey-instruction-text" class="text-white font-bold text-lg leading-tight">พาเด็กกลับบ้าน</p>
+        </div>
+        <div id="journey-grid" class="journey-grid bg-white/10 rounded-2xl p-2 border-2 border-white/20 shadow-lg relative">
+          <!-- 5x5 grid cells injected via JS -->
+        </div>
+      </div>
+      <!-- Right: Spawn Area (Transparent) -->
+      <div class="journey-spawn-area flex-1 relative pointer-events-none"></div>
+    </div>
+
+    <!-- Bottom: Answer Slots -->
+    <div class="absolute bottom-10 left-0 w-full flex flex-col items-center pointer-events-none z-50">
+      <div id="journey-slots-container" class="glass-strong p-4 rounded-3xl flex flex-wrap justify-center gap-2 max-w-[90%] border border-white/20 shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
+        <!-- Slots injected via JS -->
+      </div>
+    </div>
+    
+    <!-- Submit circle container -->
+    <div id="journey-submit-container" class="absolute inset-0 pointer-events-none z-50" style="display:none;"></div>
   </div>
 
   <!-- ==========================================

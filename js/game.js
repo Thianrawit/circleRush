@@ -262,7 +262,7 @@ export class OsuGame {
     this.positiveCircle = null;
     this.negativeCircle = null;
 
-    if (effectType === 'ice' || effectType === 'clock' || effectType === 'mini' || effectType === 'math' || effectType === 'copy' || effectType === 'flow') {
+    if (effectType === 'ice' || effectType === 'clock' || effectType === 'mini' || effectType === 'math' || effectType === 'copy' || effectType === 'flow' || effectType === 'journey') {
       this.specialCircle = {
         id: 'special_test_' + this.roundCount,
         x: pos.x, y: pos.y,
