@@ -12,8 +12,10 @@ export class HandTracker {
     // Calibration
     this.calibrated = false;
 
-    // Dual cursors (index finger tips)
+    // Multi cursors (up to 4 hands supported)
     this.cursors = [
+      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false },
+      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false },
       { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false },
       { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false }
     ];
@@ -31,6 +33,28 @@ export class HandTracker {
     ];
   }
 
+  /** Dynamically update MediaPipe HandLandmarker options */
+  updateOptions(handSettings) {
+    if (!handSettings) return;
+    this.settings = handSettings;
+    if (this.handLandmarker) {
+      try {
+        const numHands = parseInt(handSettings.maxNumHands || 2);
+        const minDetect = (parseInt(handSettings.minDetectionConfidence ?? 50)) / 100;
+        const minTrack = (parseInt(handSettings.minTrackingConfidence ?? 50)) / 100;
+
+        this.handLandmarker.setOptions({
+          numHands: numHands,
+          minHandDetectionConfidence: minDetect,
+          minHandPresenceConfidence: minDetect,
+          minTrackingConfidence: minTrack
+        });
+      } catch (e) {
+        console.warn('[HandTracker] setOptions error:', e);
+      }
+    }
+  }
+
   /** Initialize MediaPipe HandLandmarker */
   async init() {
     if (this.initialized) return true;
@@ -45,16 +69,20 @@ export class HandTracker {
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
       );
 
+      const numHands = parseInt(this.settings?.maxNumHands || 2);
+      const minDetect = (parseInt(this.settings?.minDetectionConfidence ?? 50)) / 100;
+      const minTrack = (parseInt(this.settings?.minTrackingConfidence ?? 50)) / 100;
+
       this.handLandmarker = await HandLandmarker.createFromOptions(resolver, {
         baseOptions: {
           modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
           delegate: 'GPU'
         },
         runningMode: 'VIDEO',
-        numHands: 2,
-        minHandDetectionConfidence: 0.4,
-        minHandPresenceConfidence: 0.4,
-        minTrackingConfidence: 0.35
+        numHands: numHands,
+        minHandDetectionConfidence: minDetect,
+        minHandPresenceConfidence: minDetect,
+        minTrackingConfidence: minTrack
       });
 
       this.initialized = true;
@@ -70,16 +98,20 @@ export class HandTracker {
         const resolver = await FilesetResolver.forVisionTasks(
           'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
         );
+        const numHands = parseInt(this.settings?.maxNumHands || 2);
+        const minDetect = (parseInt(this.settings?.minDetectionConfidence ?? 50)) / 100;
+        const minTrack = (parseInt(this.settings?.minTrackingConfidence ?? 50)) / 100;
+
         this.handLandmarker = await HandLandmarker.createFromOptions(resolver, {
           baseOptions: {
             modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
             delegate: 'CPU'
           },
           runningMode: 'VIDEO',
-          numHands: 2,
-          minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.4
+          numHands: numHands,
+          minHandDetectionConfidence: minDetect,
+          minHandPresenceConfidence: minDetect,
+          minTrackingConfidence: minTrack
         });
         this.initialized = true;
         console.log('[HandTracker] Ready (CPU fallback)');
@@ -102,7 +134,10 @@ export class HandTracker {
     try {
       this.lastResult = this.handLandmarker.detectForVideo(video, now);
       return this.lastResult;
-    } catch { return this.lastResult; }
+    } catch (err) {
+      console.error('[HandTracker] detectForVideo failed:', err);
+      return null;
+    }
   }
 
   /** Check if any hands are detected */
@@ -134,42 +169,65 @@ export class HandTracker {
    * @param {boolean} mirror
    */
   updateCursors(result, screenW, screenH, mirror = true) {
-    // Reset all cursors first
-    this.cursors.forEach(c => c.active = false);
+    // Save previous active state to snap smooth coordinates on initial detection
+    for (let i = 0; i < this.cursors.length; i++) {
+      this.cursors[i].wasActive = this.cursors[i].active;
+      this.cursors[i].active = false;
+    }
 
-    if (!result?.landmarks) return;
+    if (!result?.landmarks || result.landmarks.length === 0) return;
 
-    for (let i = 0; i < Math.min(2, result.landmarks.length); i++) {
+    const maxNum = parseInt(this.settings?.maxNumHands || 2);
+    const numHandsToProcess = Math.min(maxNum, result.landmarks.length);
+    const detectedHands = [];
+
+    for (let i = 0; i < numHandsToProcess; i++) {
       const landmarks = result.landmarks[i];
       if (!landmarks || landmarks.length < 21) continue;
 
-      // Use middle finger base (center of palm) for whole hand tracking
       const palmCenter = landmarks[9];
       const rawX = mirror ? (1 - palmCenter.x) * screenW : palmCenter.x * screenW;
       const rawY = palmCenter.y * screenH;
 
-      const cursor = this.cursors[i];
-      cursor.smoothX += (rawX - cursor.smoothX) * this.cursorSmoothing;
-      cursor.smoothY += (rawY - cursor.smoothY) * this.cursorSmoothing;
-      cursor.x = cursor.smoothX;
-      cursor.y = cursor.smoothY;
-      cursor.active = true;
-
-      // Pinch detection (distance between thumb tip and index tip)
       const thumb = landmarks[4];
       const index = landmarks[8];
       const pinchDist = Math.hypot((thumb.x - index.x) * screenW, (thumb.y - index.y) * screenH);
-      cursor.isPinching = pinchDist < 100; // 100px threshold for pinch
+      const isPinching = pinchDist < 100;
 
-      // Fist detection (all 4 fingertips closer to wrist than their knuckles)
       const wrist = landmarks[0];
       const getDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
       const isIndexCurled = getDist(landmarks[8], wrist) < getDist(landmarks[5], wrist);
       const isMiddleCurled = getDist(landmarks[12], wrist) < getDist(landmarks[9], wrist);
       const isRingCurled = getDist(landmarks[16], wrist) < getDist(landmarks[13], wrist);
       const isPinkyCurled = getDist(landmarks[20], wrist) < getDist(landmarks[17], wrist);
-      cursor.isFist = isIndexCurled && isMiddleCurled && isRingCurled && isPinkyCurled;
+      const isFist = isIndexCurled && isMiddleCurled && isRingCurled && isPinkyCurled;
+
+      detectedHands.push({ rawX, rawY, isPinching, isFist });
     }
+
+    if (detectedHands.length === 0) return;
+
+    // Sort detected hands left-to-right on screen and assign to slot indices
+    detectedHands.sort((a, b) => a.rawX - b.rawX);
+    for (let i = 0; i < Math.min(this.cursors.length, detectedHands.length); i++) {
+      this._assignToSlot(i, detectedHands[i]);
+    }
+  }
+
+  _assignToSlot(slotIndex, handData) {
+    const cursor = this.cursors[slotIndex];
+    if (!cursor.wasActive) {
+      cursor.smoothX = handData.rawX;
+      cursor.smoothY = handData.rawY;
+    } else {
+      cursor.smoothX += (handData.rawX - cursor.smoothX) * this.cursorSmoothing;
+      cursor.smoothY += (handData.rawY - cursor.smoothY) * this.cursorSmoothing;
+    }
+    cursor.x = cursor.smoothX;
+    cursor.y = cursor.smoothY;
+    cursor.active = true;
+    cursor.isPinching = handData.isPinching;
+    cursor.isFist = handData.isFist;
   }
 
   /**
@@ -192,7 +250,7 @@ export class HandTracker {
     const drawLines = this.settings?.toggleLines ?? true;
     if (!drawLines) return;
     
-    const opacityPct = this.settings?.opacity ?? 80;
+    const opacityPct = this.settings?.opacity ?? 35;
     const alphaMain = (0.35 * (opacityPct / 100)).toFixed(2);
     const alphaDot = (0.7 * (opacityPct / 100)).toFixed(2);
     const alphaWhite = (0.35 * (opacityPct / 100)).toFixed(2);

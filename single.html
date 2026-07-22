@@ -217,6 +217,16 @@ img {
   border: 2px solid rgba(100,220,240,0.8);
   box-shadow: 0 0 18px var(--secondary-glow);
 }
+.hand-cursor-dot.cursor-2 {
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.8) 0%, rgba(236, 72, 153, 0) 70%);
+  border: 2px solid rgba(244, 114, 182, 0.8);
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.5);
+}
+.hand-cursor-dot.cursor-3 {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.8) 0%, rgba(34, 197, 94, 0) 70%);
+  border: 2px solid rgba(74, 222, 128, 0.8);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+}
 .hand-cursor-dot.touching {
   width: 120px; height: 120px;
   filter: brightness(1.5);
@@ -1091,6 +1101,317 @@ body.no-animations * {
   .circle-body { width: 100px; height: 100px; }
   .circle-body.positive-body { font-size: 34px; }
 }
+
+/* ============================================
+   NO ANIMATIONS / SOLID FLAT GRAPHICS MODE
+   ============================================ */
+
+body.no-animations,
+body.no-animations * {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.no-animations {
+  background: #0a0015 !important;
+}
+
+body.no-animations .mesh-bg {
+  display: none !important;
+}
+
+/* Strip all shadows, glows, and blur filters globally */
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+/* Liquid Glass -> Solid Flat Dark Boxes (No Blur, Solid Color) */
+body.no-animations .glass {
+  background: #181124 !important;
+  border: 2px solid #3b2a52 !important;
+}
+
+body.no-animations .glass-input {
+  background: #251b36 !important;
+  border: 2px solid #4d386b !important;
+  color: #ffffff !important;
+}
+
+/* Remove Gradients from Main Title & Text */
+body.no-animations h1,
+body.no-animations h2,
+body.no-animations .text-transparent {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: #c084fc !important;
+  color: #c084fc !important;
+}
+
+/* Buttons -> Flat Solid Colors & Hard Edges */
+body.no-animations .btn-primary {
+  background: #a855f7 !important;
+  border: 2px solid #c084fc !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .btn-secondary {
+  background: #271a3c !important;
+  border: 2px solid #4a3468 !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .time-btn {
+  background: #271a3c !important;
+  border: 1px solid #4a3468 !important;
+}
+
+body.no-animations .time-btn.active {
+  background: #a855f7 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* OSU Circles -> Flat Solid Colors & Hard Edges */
+body.no-animations .circle-body.positive-body {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .circle-body.negative-body {
+  background: #ef4444 !important;
+  border: 3px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .circle-body.special-body {
+  background: #eab308 !important;
+  border: 3px solid #ca8a04 !important;
+  color: #000000 !important;
+}
+
+/* Special Circles Solid Colors in No-Animations mode */
+body.no-animations .circle-body.ice-body {
+  background: #06b6d4 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.ice-ring {
+  border-color: #06b6d4 !important;
+}
+
+body.no-animations .circle-body.clock-body {
+  background: #22c55e !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.clock-ring {
+  border-color: #22c55e !important;
+}
+
+body.no-animations .circle-body.math-body {
+  background: #3b82f6 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.math-ring {
+  border-color: #3b82f6 !important;
+}
+
+body.no-animations .circle-body.copy-body {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.copy-ring {
+  border-color: #a855f7 !important;
+}
+
+body.no-animations .circle-body.flow-body {
+  background: #10b981 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.flow-ring {
+  border-color: #10b981 !important;
+}
+
+body.no-animations .circle-body.journey-body {
+  background: #2563eb !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.journey-ring {
+  border-color: #2563eb !important;
+}
+
+body.no-animations .circle-body.mini-body {
+  background: #f59e0b !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.mini-ring {
+  border-color: #f59e0b !important;
+}
+
+body.no-animations .approach-ring {
+  border-width: 3px !important;
+  opacity: 1 !important;
+}
+
+body.no-animations .approach-ring.positive-ring {
+  border-color: #a855f7 !important;
+}
+
+body.no-animations .approach-ring.negative-ring {
+  border-color: #ef4444 !important;
+}
+
+body.no-animations .approach-ring.special-ring {
+  border-color: #eab308 !important;
+}
+
+/* Hand Cursors -> Flat Solid Colors & Hard Borders */
+body.no-animations .hand-cursor-dot {
+  opacity: 1;
+}
+
+body.no-animations .hand-cursor-dot.cursor-0 {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .hand-cursor-dot.cursor-1 {
+  background: #06b6d4 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .hand-cursor-dot.cursor-2 {
+  background: #ec4899 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .hand-cursor-dot.cursor-3 {
+  background: #22c55e !important;
+  border: 3px solid #ffffff !important;
+}
+
+/* Screen Overlay Effects -> Solid Hard Edge Borders (No Glow, No Blur, Hard Edge) */
+body.no-animations .status-border-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .status-border-overlay.active.ice {
+  border: 12px solid #06b6d4 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .status-border-overlay.active.green {
+  border: 12px solid #22c55e !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .combo-gold-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .combo-gold-overlay.active {
+  border: 12px solid #eab308 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .combo-rainbow-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .combo-rainbow-overlay.active {
+  border: 12px solid #a855f7 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .timer-warning-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .timer-warning-overlay.active .warning-vignette {
+  border: 12px solid #ef4444 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  inset: 0 !important;
+  position: absolute !important;
+}
+
+/* Badges & HUDs -> Flat Solid */
+body.no-animations .combo-badge.active {
+  background: #eab308 !important;
+  border: 3px solid #ffffff !important;
+  color: #000000 !important;
+}
+
+body.no-animations .combo-badge.rainbow {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .frozen-badge.show {
+  background: #06b6d4 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* Minigames -> Solid Flat Colors */
+body.no-animations .minigame-overlay,
+body.no-animations .fc-modal,
+body.no-animations .journey-container {
+  background: #130c21 !important;
+  border: 3px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+body.no-animations .journey-block {
+  background: #2563eb !important;
+  border: 2px solid #ffffff !important;
+}
+
+body.no-animations .journey-slot {
+  background: #1e293b !important;
+  border: 2px solid #475569 !important;
+}
+
+body.no-animations .journey-slot.filled {
+  background: #0f172a !important;
+  border: 2px solid #3b82f6 !important;
+}
+
+body.no-animations .journey-start-btn {
+  background: #16a34a !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .flow-block-item {
+  background: #16a34a !important;
+  border: 2px solid #ffffff !important;
+}
+
+body.no-animations .flow-slot-item {
+  background: #1e293b !important;
+  border: 2px solid #475569 !important;
+}
 </style>
 </head>
 
@@ -1235,13 +1556,6 @@ body.no-animations * {
           </select>
         </div>
         <div class="flex items-center justify-between">
-          <div class="text-sm font-bold text-white/80">แสดงเส้นโครงกระดูก (Skeleton)</div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="gfx-show-skeleton" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="flex items-center justify-between">
           <div class="text-sm font-bold text-white/80">อนิเมชั่น (Animations)</div>
           <label class="toggle-switch">
             <input type="checkbox" id="gfx-animations" checked>
@@ -1250,9 +1564,63 @@ body.no-animations * {
         </div>
       </div>
 
-      <button id="btn-browser-guide" class="btn-primary w-full mb-3 flex flex-col items-center justify-center gap-1" style="background: linear-gradient(135deg, #ef4444, #f97316); border-color: #ef4444; height: auto; padding: 12px 16px;">
-        <span class="text-base font-bold whitespace-normal leading-tight">คุณเล่นแล้วกระตุกอยู่หรือไม่?</span>
-        <span class="text-xs font-normal opacity-80 whitespace-normal leading-tight">Lagging?</span>
+      <!-- Hand Visual Settings -->
+      <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
+        <h3 class="text-xs font-bold text-green-400 mb-1">การแสดงผลมือ (Hand Visuals)</h3>
+        <div class="flex items-center justify-between">
+          <div class="text-sm font-bold text-white/80">แสดงเส้นโครงกระดูก (Skeleton)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-lines" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความโปร่งใสเส้น (Opacity)</span>
+            <span id="val-hand-opacity" class="text-white/50">35%</span>
+          </label>
+          <input type="range" id="hand-opacity" min="0" max="100" value="35" class="w-full accent-purple-500">
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <div class="text-sm font-bold text-white/80">แสดงวงกลมที่นิ้ว (Cursor)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-cursors" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ขนาดวงกลมที่นิ้ว (Cursor Size)</span>
+            <span id="val-hand-size" class="text-white/50">90px</span>
+          </label>
+          <input type="range" id="hand-size" min="40" max="200" value="90" class="w-full accent-green-500">
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <div class="text-sm font-bold text-white/80">วงกลาง (วงเรืองแสงกลางมือ)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-middle-ring" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <div class="text-sm font-bold text-white/80">วงขอบ (วงขอบกลางมือ)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-edge-ring" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความโปร่งใสของวงบนมือ</span>
+            <span id="val-hand-ring-opacity" class="text-white/50">100%</span>
+          </label>
+          <input type="range" id="hand-ring-opacity" min="0" max="100" value="100" class="w-full accent-pink-500">
+        </div>
+      </div>
+
+      <button id="btn-browser-guide" class="btn-primary w-full mb-4 flex flex-col items-center justify-center gap-1.5 shadow-lg" style="background: linear-gradient(135deg, #ef4444, #f97316); border: 2px solid #f87171; min-height: 72px; padding: 18px 20px;">
+        <span class="text-lg font-black whitespace-normal leading-snug text-white tracking-wide">คุณเล่นแล้วกระตุกอยู่หรือไม่?</span>
+        <span class="text-sm font-semibold opacity-90 whitespace-normal leading-tight text-white/90">Lagging? (คลิกเพื่อดูวิธีแก้ไข)</span>
       </button>
 
       <button id="btn-back-graphics" class="btn-secondary w-full">บันทึก & กลับ</button>
@@ -1583,50 +1951,58 @@ body.no-animations * {
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
         <h2 class="text-2xl font-black mb-1 text-white/90">ตั้งค่าตัวตรวจจับมือ</h2>
-        <p class="text-white/50 text-xs">ปรับแต่งการแสดงผลเส้นและความไว</p>
+        <p class="text-white/50 text-xs">ปรับแต่งความไวและการตอบสนองของมือ</p>
       </div>
 
       <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-          <div class="text-sm font-bold text-white/80">แสดงเส้นโครงกระดูก (Skeleton)</div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="hand-toggle-lines" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
+        <!-- 1. Max Num Hands -->
         <div>
           <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
-            <span>ความโปร่งใสเส้น (Opacity)</span>
-            <span id="val-hand-opacity" class="text-white/50">80%</span>
+            <span>จำนวนมือสูงสุด (Max Hands)</span>
+            <span id="val-hand-max-num" class="text-white/50">2 มือ</span>
           </label>
-          <input type="range" id="hand-opacity" min="0" max="100" value="80" class="w-full accent-purple-500">
+          <select id="hand-max-num" class="glass-input w-full text-sm py-2 text-black font-bold bg-white/90">
+            <option value="1">1 มือ</option>
+            <option value="2" selected>2 มือ</option>
+            <option value="4">4 มือ</option>
+          </select>
         </div>
-        <div class="flex items-center justify-between mt-2">
-          <div class="text-sm font-bold text-white/80">แสดงวงกลมที่นิ้ว (Cursor)</div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="hand-toggle-cursors" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="mt-2">
+
+        <!-- 2. Min Detection Confidence -->
+        <div>
           <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
-            <span>ขนาดวงกลมที่นิ้ว (Cursor Size)</span>
-            <span id="val-hand-size" class="text-white/50">100px</span>
+            <span>ความเข้มงวดในการตรวจจับ (Detection Confidence)</span>
+            <span id="val-hand-min-detect-conf" class="text-white/50">50%</span>
           </label>
-          <input type="range" id="hand-size" min="40" max="200" value="100" class="w-full accent-green-500">
+          <input type="range" id="hand-min-detect-conf" min="0" max="100" value="40" class="w-full accent-green-500">
+          <p class="text-[10px] text-white/40 mt-1 leading-tight">ค่าความมั่นใจที่ AI ยอมรับว่าคือมือคนจริงๆ ไม่ใช่อย่างอื่น</p>
+        </div>
+
+        <!-- 3. Min Tracking Confidence -->
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความเหนียวในการเกาะติด (Tracking Confidence)</span>
+            <span id="val-hand-min-track-conf" class="text-white/50">50%</span>
+          </label>
+          <input type="range" id="hand-min-track-conf" min="0" max="100" value="70" class="w-full accent-purple-500">
+          <p class="text-[10px] text-white/40 mt-1 leading-tight">ความเหนียวในการติดตามตำแหน่งมือเดิม ประมวลผลได้เร็วขึ้น</p>
+        </div>
+
+        <!-- 4. Sensitivity -->
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความไว/ความสมูท (Sensitivity)</span>
+            <span id="val-hand-sens" class="text-white/50">100%</span>
+          </label>
+          <input type="range" id="hand-sens" min="10" max="100" value="100" class="w-full accent-cyan-500">
+          <p class="text-[10px] text-white/40 mt-1 leading-tight">ค่าน้อย = สมูทมากแต่หน่วง<br>ค่ามาก = ตามมือไวแต่อาจจะสั่น</p>
         </div>
       </div>
 
-      <div class="glass p-4 w-full mb-4">
-        <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
-          <span>ความไว/ความสมูท (Sensitivity)</span>
-          <span id="val-hand-sens" class="text-white/50">75%</span>
-        </label>
-        <input type="range" id="hand-sens" min="10" max="100" value="75" class="w-full accent-cyan-500">
-        <p class="text-[10px] text-white/40 mt-1 leading-tight">ค่าน้อย = สมูทมากแต่หน่วง<br>ค่ามาก = ตามมือไวแต่อาจจะสั่น</p>
+      <div class="flex gap-2 w-full">
+        <button id="btn-hand-reset" class="btn-secondary flex-1" style="background: rgba(255,255,255,0.1);">รีเซ็ตคืนค่า</button>
+        <button id="btn-back-hand" class="btn-secondary flex-1">บันทึก & กลับ</button>
       </div>
-
-      <button id="btn-back-hand" class="btn-secondary w-full">บันทึก & กลับ</button>
     </div>
   </div>
 
@@ -2313,9 +2689,11 @@ body.no-animations * {
     </div>
   </div>
 
-  <!-- Dual Hand Cursors -->
+  <!-- Multi Hand Cursors -->
   <div id="hand-cursor-0" class="hand-cursor-dot cursor-0"></div>
   <div id="hand-cursor-1" class="hand-cursor-dot cursor-1"></div>
+  <div id="hand-cursor-2" class="hand-cursor-dot cursor-2"></div>
+  <div id="hand-cursor-3" class="hand-cursor-dot cursor-3"></div>
 
   <!-- Loading Overlay -->
   <div id="loading-overlay" class="fixed inset-0 z-[9999] bg-[#0a0015]/95 flex flex-col items-center justify-center gap-4" style="display: none;">
@@ -3045,8 +3423,10 @@ class HandTracker {
     // Calibration
     this.calibrated = false;
 
-    // Dual cursors (index finger tips)
+    // Multi cursors (up to 4 hands supported)
     this.cursors = [
+      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false },
+      { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false },
       { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false },
       { x: 0, y: 0, smoothX: 0, smoothY: 0, active: false, touching: false, isPinching: false, isFist: false }
     ];
@@ -3064,6 +3444,28 @@ class HandTracker {
     ];
   }
 
+  /** Dynamically update MediaPipe HandLandmarker options */
+  updateOptions(handSettings) {
+    if (!handSettings) return;
+    this.settings = handSettings;
+    if (this.handLandmarker) {
+      try {
+        const numHands = parseInt(handSettings.maxNumHands || 2);
+        const minDetect = (parseInt(handSettings.minDetectionConfidence ?? 40)) / 100;
+        const minTrack = (parseInt(handSettings.minTrackingConfidence ?? 70)) / 100;
+
+        this.handLandmarker.setOptions({
+          numHands: numHands,
+          minHandDetectionConfidence: minDetect,
+          minHandPresenceConfidence: minDetect,
+          minTrackingConfidence: minTrack
+        });
+      } catch (e) {
+        console.warn('[HandTracker] setOptions error:', e);
+      }
+    }
+  }
+
   /** Initialize MediaPipe HandLandmarker */
   async init() {
     if (this.initialized) return true;
@@ -3078,16 +3480,20 @@ class HandTracker {
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
       );
 
+      const numHands = parseInt(this.settings?.maxNumHands || 2);
+      const minDetect = (parseInt(this.settings?.minDetectionConfidence ?? 40)) / 100;
+      const minTrack = (parseInt(this.settings?.minTrackingConfidence ?? 70)) / 100;
+
       this.handLandmarker = await HandLandmarker.createFromOptions(resolver, {
         baseOptions: {
           modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
           delegate: 'GPU'
         },
         runningMode: 'VIDEO',
-        numHands: 2,
-        minHandDetectionConfidence: 0.4,
-        minHandPresenceConfidence: 0.4,
-        minTrackingConfidence: 0.35
+        numHands: numHands,
+        minHandDetectionConfidence: minDetect,
+        minHandPresenceConfidence: minDetect,
+        minTrackingConfidence: minTrack
       });
 
       this.initialized = true;
@@ -3103,16 +3509,20 @@ class HandTracker {
         const resolver = await FilesetResolver.forVisionTasks(
           'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
         );
+        const numHands = parseInt(this.settings?.maxNumHands || 2);
+        const minDetect = (parseInt(this.settings?.minDetectionConfidence ?? 40)) / 100;
+        const minTrack = (parseInt(this.settings?.minTrackingConfidence ?? 70)) / 100;
+
         this.handLandmarker = await HandLandmarker.createFromOptions(resolver, {
           baseOptions: {
             modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
             delegate: 'CPU'
           },
           runningMode: 'VIDEO',
-          numHands: 2,
-          minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.4
+          numHands: numHands,
+          minHandDetectionConfidence: minDetect,
+          minHandPresenceConfidence: minDetect,
+          minTrackingConfidence: minTrack
         });
         this.initialized = true;
         console.log('[HandTracker] Ready (CPU fallback)');
@@ -3135,7 +3545,10 @@ class HandTracker {
     try {
       this.lastResult = this.handLandmarker.detectForVideo(video, now);
       return this.lastResult;
-    } catch { return this.lastResult; }
+    } catch (err) {
+      console.error('[HandTracker] detectForVideo failed:', err);
+      return null;
+    }
   }
 
   /** Check if any hands are detected */
@@ -3167,42 +3580,65 @@ class HandTracker {
    * @param {boolean} mirror
    */
   updateCursors(result, screenW, screenH, mirror = true) {
-    // Reset all cursors first
-    this.cursors.forEach(c => c.active = false);
+    // Save previous active state to snap smooth coordinates on initial detection
+    for (let i = 0; i < this.cursors.length; i++) {
+      this.cursors[i].wasActive = this.cursors[i].active;
+      this.cursors[i].active = false;
+    }
 
-    if (!result?.landmarks) return;
+    if (!result?.landmarks || result.landmarks.length === 0) return;
 
-    for (let i = 0; i < Math.min(2, result.landmarks.length); i++) {
+    const maxNum = parseInt(this.settings?.maxNumHands || 2);
+    const numHandsToProcess = Math.min(maxNum, result.landmarks.length);
+    const detectedHands = [];
+
+    for (let i = 0; i < numHandsToProcess; i++) {
       const landmarks = result.landmarks[i];
       if (!landmarks || landmarks.length < 21) continue;
 
-      // Use middle finger base (center of palm) for whole hand tracking
       const palmCenter = landmarks[9];
       const rawX = mirror ? (1 - palmCenter.x) * screenW : palmCenter.x * screenW;
       const rawY = palmCenter.y * screenH;
 
-      const cursor = this.cursors[i];
-      cursor.smoothX += (rawX - cursor.smoothX) * this.cursorSmoothing;
-      cursor.smoothY += (rawY - cursor.smoothY) * this.cursorSmoothing;
-      cursor.x = cursor.smoothX;
-      cursor.y = cursor.smoothY;
-      cursor.active = true;
-
-      // Pinch detection (distance between thumb tip and index tip)
       const thumb = landmarks[4];
       const index = landmarks[8];
       const pinchDist = Math.hypot((thumb.x - index.x) * screenW, (thumb.y - index.y) * screenH);
-      cursor.isPinching = pinchDist < 100; // 100px threshold for pinch
+      const isPinching = pinchDist < 100;
 
-      // Fist detection (all 4 fingertips closer to wrist than their knuckles)
       const wrist = landmarks[0];
       const getDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
       const isIndexCurled = getDist(landmarks[8], wrist) < getDist(landmarks[5], wrist);
       const isMiddleCurled = getDist(landmarks[12], wrist) < getDist(landmarks[9], wrist);
       const isRingCurled = getDist(landmarks[16], wrist) < getDist(landmarks[13], wrist);
       const isPinkyCurled = getDist(landmarks[20], wrist) < getDist(landmarks[17], wrist);
-      cursor.isFist = isIndexCurled && isMiddleCurled && isRingCurled && isPinkyCurled;
+      const isFist = isIndexCurled && isMiddleCurled && isRingCurled && isPinkyCurled;
+
+      detectedHands.push({ rawX, rawY, isPinching, isFist });
     }
+
+    if (detectedHands.length === 0) return;
+
+    // Sort detected hands left-to-right on screen and assign to slot indices
+    detectedHands.sort((a, b) => a.rawX - b.rawX);
+    for (let i = 0; i < Math.min(this.cursors.length, detectedHands.length); i++) {
+      this._assignToSlot(i, detectedHands[i]);
+    }
+  }
+
+  _assignToSlot(slotIndex, handData) {
+    const cursor = this.cursors[slotIndex];
+    if (!cursor.wasActive) {
+      cursor.smoothX = handData.rawX;
+      cursor.smoothY = handData.rawY;
+    } else {
+      cursor.smoothX += (handData.rawX - cursor.smoothX) * this.cursorSmoothing;
+      cursor.smoothY += (handData.rawY - cursor.smoothY) * this.cursorSmoothing;
+    }
+    cursor.x = cursor.smoothX;
+    cursor.y = cursor.smoothY;
+    cursor.active = true;
+    cursor.isPinching = handData.isPinching;
+    cursor.isFist = handData.isFist;
   }
 
   /**
@@ -3225,7 +3661,7 @@ class HandTracker {
     const drawLines = this.settings?.toggleLines ?? true;
     if (!drawLines) return;
     
-    const opacityPct = this.settings?.opacity ?? 80;
+    const opacityPct = this.settings?.opacity ?? 35;
     const alphaMain = (0.35 * (opacityPct / 100)).toFixed(2);
     const alphaDot = (0.7 * (opacityPct / 100)).toFixed(2);
     const alphaWhite = (0.35 * (opacityPct / 100)).toFixed(2);
@@ -4077,6 +4513,12 @@ class App {
 
       // Settings - Hand
       handToggleLines: document.getElementById('hand-toggle-lines'),
+      handMaxNum: document.getElementById('hand-max-num'),
+      valHandMaxNum: document.getElementById('val-hand-max-num'),
+      handMinDetectConf: document.getElementById('hand-min-detect-conf'),
+      valHandMinDetectConf: document.getElementById('val-hand-min-detect-conf'),
+      handMinTrackConf: document.getElementById('hand-min-track-conf'),
+      valHandMinTrackConf: document.getElementById('val-hand-min-track-conf'),
       handOpacity: document.getElementById('hand-opacity'),
       valHandOpacity: document.getElementById('val-hand-opacity'),
       handToggleCursors: document.getElementById('hand-toggle-cursors'),
@@ -4084,6 +4526,11 @@ class App {
       valHandSize: document.getElementById('val-hand-size'),
       handSens: document.getElementById('hand-sens'),
       valHandSens: document.getElementById('val-hand-sens'),
+      handToggleMiddleRing: document.getElementById('hand-toggle-middle-ring'),
+      handToggleEdgeRing: document.getElementById('hand-toggle-edge-ring'),
+      handRingOpacity: document.getElementById('hand-ring-opacity'),
+      valHandRingOpacity: document.getElementById('val-hand-ring-opacity'),
+      btnHandReset: document.getElementById('btn-hand-reset'),
       btnBackHand: document.getElementById('btn-back-hand'),
 
       // Settings - Camera
@@ -4238,8 +4685,10 @@ class App {
       // Global
       cursors: [
         document.getElementById('hand-cursor-0'),
-        document.getElementById('hand-cursor-1')
-      ],
+        document.getElementById('hand-cursor-1'),
+        document.getElementById('hand-cursor-2'),
+        document.getElementById('hand-cursor-3')
+      ].filter(Boolean),
       loadingOverlay: document.getElementById('loading-overlay'),
       loadingText: document.getElementById('loading-text'),
       cameraVideo: document.getElementById('camera-video'),
@@ -4347,24 +4796,49 @@ class App {
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '100';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '16';
-          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
+
+          // Hand Visuals - High
+          if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+          if (this.dom.handOpacity) this.dom.handOpacity.value = 35;
+          if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+          if (this.dom.handSize) this.dom.handSize.value = 90;
+          if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = true;
+          if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+          if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 100;
         } else if (preset === 'medium') {
           btn.classList.add('border-cyan-400', 'bg-cyan-400/15');
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '640';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '50';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '33';
-          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
+
+          // Hand Visuals - Medium
+          if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+          if (this.dom.handOpacity) this.dom.handOpacity.value = 20;
+          if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+          if (this.dom.handSize) this.dom.handSize.value = 70;
+          if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = false;
+          if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+          if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 100;
         } else if (preset === 'low') {
           btn.classList.add('border-orange-400', 'bg-orange-400/15');
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '320';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '0';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '66';
-          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = false;
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = false;
+
+          // Hand Visuals - Low
+          if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+          if (this.dom.handOpacity) this.dom.handOpacity.value = 0;
+          if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+          if (this.dom.handSize) this.dom.handSize.value = 40;
+          if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = false;
+          if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+          if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 50;
         }
         this._updateSettingsLabels();
+        this._applySettingsLive();
       });
     });
 
@@ -4439,7 +4913,7 @@ class App {
     // Input listeners to update labels live
     const inputsToUpdate = [
       'inputMarginTop', 'inputMarginBottom', 'inputMarginHorizontal',
-      'effSpeed', 'handOpacity', 'handSens', 'handSize',
+      'effSpeed', 'handMaxNum', 'handMinDetectConf', 'handMinTrackConf', 'handOpacity', 'handSens', 'handSize', 'handRingOpacity',
       'camBright', 'camZoom', 'camPanX', 'camPanY', 'camRot',
       'effScoreNeg', 'effScoreNegMin', 'effScoreNegMax',
       'effRateMath', 'mathQCount1', 'mathQCount2', 'mathQCount3',
@@ -4500,6 +4974,34 @@ class App {
     if (this.dom.effToggleJourney && this.dom.journeySettingsPanel) {
       this.dom.effToggleJourney.addEventListener('change', () => {
         this.dom.journeySettingsPanel.style.display = this.dom.effToggleJourney.checked ? 'flex' : 'none';
+      });
+    }
+
+    if (this.dom.handToggleLines) {
+      this.dom.handToggleLines.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    if (this.dom.handToggleCursors) {
+      this.dom.handToggleCursors.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    if (this.dom.handToggleMiddleRing) {
+      this.dom.handToggleMiddleRing.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    if (this.dom.handToggleEdgeRing) {
+      this.dom.handToggleEdgeRing.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
       });
     }
 
@@ -4614,6 +5116,26 @@ class App {
         this.dom.inputMarginTop.value = 75;
         this.dom.inputMarginBottom.value = 60;
         this.dom.inputMarginHorizontal.value = 90;
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    // Hand reset to defaults
+    if (this.dom.btnHandReset) {
+      this.dom.btnHandReset.addEventListener('click', () => {
+        this.sound.playTick();
+        if (this.dom.handMaxNum) this.dom.handMaxNum.value = '2';
+        if (this.dom.handMinDetectConf) this.dom.handMinDetectConf.value = '40';
+        if (this.dom.handMinTrackConf) this.dom.handMinTrackConf.value = '70';
+        if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+        if (this.dom.handOpacity) this.dom.handOpacity.value = 35;
+        if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+        if (this.dom.handSize) this.dom.handSize.value = 90;
+        if (this.dom.handSens) this.dom.handSens.value = 100;
+        if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = true;
+        if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+        if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 100;
         this._updateSettingsLabels();
         this._applySettingsLive();
       });
@@ -4903,14 +5425,34 @@ class App {
 
       // Render Cursors using translate3d for GPU acceleration (no reflows)
       const showCursors = this.handTracker.settings?.toggleCursors ?? true;
-      const cursorSize = this.handTracker.settings?.cursorSize ?? 100;
+      const cursorSize = this.handTracker.settings?.cursorSize ?? 90;
+      const toggleMiddle = this.handTracker.settings?.toggleMiddleRing ?? true;
+      const toggleEdge = this.handTracker.settings?.toggleEdgeRing ?? true;
+      const ringOpacity = (this.handTracker.settings?.ringOpacity ?? 100) / 100;
+      const trackerCursors = this.handTracker.cursors;
+
       this.dom.cursors.forEach((c, i) => {
-        if (showCursors && cursors[i]) {
+        const trackerCursor = trackerCursors[i];
+        let cursorData = trackerCursor && trackerCursor.active ? trackerCursor : null;
+        if (!cursorData && !this.camera.isRunning() && i === 0 && this.mockMouseCursor && this.mockMouseCursor.active) {
+          cursorData = this.mockMouseCursor;
+        }
+        const isActive = !!(showCursors && cursorData);
+
+        if (isActive) {
           c.classList.add('active');
           c.style.display = 'block'; // force visible
           c.style.width = `${cursorSize}px`;
           c.style.height = `${cursorSize}px`;
-          c.style.transform = `translate3d(${cursors[i].x}px, ${cursors[i].y}px, 0) translate(-50%, -50%)`;
+          c.style.transform = `translate3d(${cursorData.x}px, ${cursorData.y}px, 0) translate(-50%, -50%)`;
+
+          c.style.background = toggleMiddle
+            ? (i === 0 ? 'radial-gradient(circle, rgba(168,85,247,0.8) 0%, rgba(168,85,247,0) 70%)' : 'radial-gradient(circle, rgba(6,182,212,0.8) 0%, rgba(6,182,212,0) 70%)')
+            : 'none';
+          c.style.border = toggleEdge
+            ? (i === 0 ? '2px solid rgba(200,150,255,0.8)' : '2px solid rgba(100,220,240,0.8)')
+            : 'none';
+          c.style.opacity = ringOpacity;
         } else {
           c.classList.remove('active');
           c.style.display = 'none'; // force hide
@@ -5065,11 +5607,21 @@ class App {
 
       // Render Cursors using translate3d for GPU acceleration (no reflows)
       const showCursors = this.handTracker.settings?.toggleCursors ?? true;
-      const cursorSize = this.handTracker.settings?.cursorSize ?? 100;
+      const cursorSize = this.handTracker.settings?.cursorSize ?? 90;
+      const toggleMiddle = this.handTracker.settings?.toggleMiddleRing ?? true;
+      const toggleEdge = this.handTracker.settings?.toggleEdgeRing ?? true;
+      const ringOpacity = (this.handTracker.settings?.ringOpacity ?? 100) / 100;
+      const trackerCursors = this.handTracker.cursors;
+
       this.dom.cursors.forEach((c, i) => {
+        const trackerCursor = trackerCursors[i];
+        let cursorData = trackerCursor && trackerCursor.active ? trackerCursor : null;
+        if (!cursorData && !this.camera.isRunning() && i === 0 && this.mockMouseCursor && this.mockMouseCursor.active) {
+          cursorData = this.mockMouseCursor;
+        }
+        const isActive = !!(showCursors && cursorData);
         const last = this.lastCursorStates[i] || (this.lastCursorStates[i] = { active: false, width: 0, height: 0 });
-        const isActive = !!(showCursors && cursors[i]);
-        
+
         if (isActive) {
           if (!last.active) {
             c.classList.add('active');
@@ -5082,7 +5634,15 @@ class App {
             last.width = cursorSize;
             last.height = cursorSize;
           }
-          c.style.transform = `translate3d(${cursors[i].x}px, ${cursors[i].y}px, 0) translate(-50%, -50%)`;
+          c.style.transform = `translate3d(${cursorData.x}px, ${cursorData.y}px, 0) translate(-50%, -50%)`;
+
+          c.style.background = toggleMiddle
+            ? (i === 0 ? 'radial-gradient(circle, rgba(168,85,247,0.8) 0%, rgba(168,85,247,0) 70%)' : 'radial-gradient(circle, rgba(6,182,212,0.8) 0%, rgba(6,182,212,0) 70%)')
+            : 'none';
+          c.style.border = toggleEdge
+            ? (i === 0 ? '2px solid rgba(200,150,255,0.8)' : '2px solid rgba(100,220,240,0.8)')
+            : 'none';
+          c.style.opacity = ringOpacity;
         } else {
           if (last.active) {
             c.classList.remove('active');
@@ -5172,7 +5732,7 @@ class App {
       }
 
       // ====== COMBO EFFECTS ======
-      if (!this.isTestMode && this.game.settings?.graphics?.animations !== false) {
+      if (!this.isTestMode) {
         this._updateComboEffects();
       }
 
@@ -5422,7 +5982,6 @@ class App {
 
   // ====== STATUS BORDER ======
   _showStatusBorder(type, durationMs) {
-    if (this.game.settings?.graphics?.animations === false) return;
     // Clear any existing
     if (this.statusBorderTimeout) {
       clearTimeout(this.statusBorderTimeout);
@@ -6294,7 +6853,7 @@ class App {
             }
           }
           if(this.dom.mini67Hits) this.dom.mini67Hits.value = s.effect.mini67Hits ?? 1;
-          if(this.dom.mini67Height) this.dom.mini67Height.value = s.effect.mini67Height ?? 0.02;
+          if(this.dom.mini67Height) this.dom.mini67Height.value = s.effect.mini67Height ?? 0.001;
           if(this.dom.effRateMath) this.dom.effRateMath.value = s.effect.rateMath ?? 20;
           if(this.dom.effToggleMath) {
             this.dom.effToggleMath.checked = s.effect.toggleMath ?? true;
@@ -6352,11 +6911,17 @@ class App {
 
         // Hand Settings
         if(s.hand) {
+          if(this.dom.handMaxNum) this.dom.handMaxNum.value = s.hand.maxNumHands ?? 2;
+          if(this.dom.handMinDetectConf) this.dom.handMinDetectConf.value = s.hand.minDetectionConfidence ?? 40;
+          if(this.dom.handMinTrackConf) this.dom.handMinTrackConf.value = s.hand.minTrackingConfidence ?? 70;
           if(this.dom.handToggleLines) this.dom.handToggleLines.checked = s.hand.toggleLines ?? true;
-          if(this.dom.handOpacity) this.dom.handOpacity.value = s.hand.opacity ?? 80;
+          if(this.dom.handOpacity) this.dom.handOpacity.value = s.hand.opacity ?? 35;
           if(this.dom.handToggleCursors) this.dom.handToggleCursors.checked = s.hand.toggleCursors ?? true;
-          if(this.dom.handSize) this.dom.handSize.value = s.hand.cursorSize ?? 100;
-          if(this.dom.handSens) this.dom.handSens.value = s.hand.sens ?? 75;
+          if(this.dom.handSize) this.dom.handSize.value = s.hand.cursorSize ?? 90;
+          if(this.dom.handSens) this.dom.handSens.value = s.hand.sens ?? 100;
+          if(this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = s.hand.toggleMiddleRing ?? true;
+          if(this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = s.hand.toggleEdgeRing ?? true;
+          if(this.dom.handRingOpacity) this.dom.handRingOpacity.value = s.hand.ringOpacity ?? 100;
         }
 
         // Camera Settings
@@ -6436,11 +7001,17 @@ class App {
         speed: parseFloat(this.dom.effSpeed?.value || 1)
       },
       hand: {
+        maxNumHands: parseInt(this.dom.handMaxNum?.value || 2),
+        minDetectionConfidence: parseInt(this.dom.handMinDetectConf?.value || 40),
+        minTrackingConfidence: parseInt(this.dom.handMinTrackConf?.value || 70),
         toggleLines: this.dom.handToggleLines?.checked ?? true,
-        opacity: parseInt(this.dom.handOpacity?.value || 80),
+        opacity: parseInt(this.dom.handOpacity?.value || 35),
         toggleCursors: this.dom.handToggleCursors?.checked ?? true,
-        cursorSize: parseInt(this.dom.handSize?.value || 100),
-        sens: parseInt(this.dom.handSens?.value || 75)
+        cursorSize: parseInt(this.dom.handSize?.value || 90),
+        sens: parseInt(this.dom.handSens?.value || 100),
+        toggleMiddleRing: this.dom.handToggleMiddleRing?.checked ?? true,
+        toggleEdgeRing: this.dom.handToggleEdgeRing?.checked ?? true,
+        ringOpacity: parseInt(this.dom.handRingOpacity?.value || 100)
       },
       camera: {
         deviceId: this.dom.cameraSelect?.value || '',
@@ -6508,11 +7079,17 @@ class App {
         speed: parseFloat(this.dom.effSpeed?.value || 1)
       },
       hand: {
+        maxNumHands: parseInt(this.dom.handMaxNum?.value || 2),
+        minDetectionConfidence: parseInt(this.dom.handMinDetectConf?.value || 40),
+        minTrackingConfidence: parseInt(this.dom.handMinTrackConf?.value || 70),
         toggleLines: this.dom.handToggleLines?.checked ?? true,
-        opacity: parseInt(this.dom.handOpacity?.value || 80),
+        opacity: parseInt(this.dom.handOpacity?.value || 35),
         toggleCursors: this.dom.handToggleCursors?.checked ?? true,
-        cursorSize: parseInt(this.dom.handSize?.value || 100),
-        sens: parseInt(this.dom.handSens?.value || 75)
+        cursorSize: parseInt(this.dom.handSize?.value || 90),
+        sens: parseInt(this.dom.handSens?.value || 100),
+        toggleMiddleRing: this.dom.handToggleMiddleRing?.checked ?? true,
+        toggleEdgeRing: this.dom.handToggleEdgeRing?.checked ?? true,
+        ringOpacity: parseInt(this.dom.handRingOpacity?.value || 100)
       },
       camera: {
         deviceId: this.dom.cameraSelect?.value || '',
@@ -6551,6 +7128,7 @@ class App {
       this.handTracker.cursorSmoothing = s.hand.sens / 100;
       this.handTracker.detectionInterval = s.graphics?.detectFps || 33;
       this.handTracker.showSkeleton = s.graphics?.showSkeleton ?? true;
+      this.handTracker.updateOptions(s.hand);
     }
     // Inject to Camera
     if(this.camera) {
@@ -7999,9 +8577,13 @@ class App {
 
     if (this.dom.valEffSpeed) this.dom.valEffSpeed.textContent = parseFloat(this.dom.effSpeed.value).toFixed(1) + 'x';
     
+    if (this.dom.valHandMaxNum && this.dom.handMaxNum) this.dom.valHandMaxNum.textContent = this.dom.handMaxNum.value + ' มือ';
+    if (this.dom.valHandMinDetectConf && this.dom.handMinDetectConf) this.dom.valHandMinDetectConf.textContent = this.dom.handMinDetectConf.value + '%';
+    if (this.dom.valHandMinTrackConf && this.dom.handMinTrackConf) this.dom.valHandMinTrackConf.textContent = this.dom.handMinTrackConf.value + '%';
     if (this.dom.valHandOpacity) this.dom.valHandOpacity.textContent = this.dom.handOpacity.value + '%';
     if (this.dom.valHandSize) this.dom.valHandSize.textContent = this.dom.handSize.value + 'px';
     if (this.dom.valHandSens) this.dom.valHandSens.textContent = this.dom.handSens.value + '%';
+    if (this.dom.valHandRingOpacity && this.dom.handRingOpacity) this.dom.valHandRingOpacity.textContent = this.dom.handRingOpacity.value + '%';
     
     if (this.dom.valCamBright) this.dom.valCamBright.textContent = this.dom.camBright.value + '%';
     if (this.dom.valCamZoom) this.dom.valCamZoom.textContent = parseFloat(this.dom.camZoom.value).toFixed(2) + 'x';

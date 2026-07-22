@@ -238,6 +238,12 @@ class App {
 
       // Settings - Hand
       handToggleLines: document.getElementById('hand-toggle-lines'),
+      handMaxNum: document.getElementById('hand-max-num'),
+      valHandMaxNum: document.getElementById('val-hand-max-num'),
+      handMinDetectConf: document.getElementById('hand-min-detect-conf'),
+      valHandMinDetectConf: document.getElementById('val-hand-min-detect-conf'),
+      handMinTrackConf: document.getElementById('hand-min-track-conf'),
+      valHandMinTrackConf: document.getElementById('val-hand-min-track-conf'),
       handOpacity: document.getElementById('hand-opacity'),
       valHandOpacity: document.getElementById('val-hand-opacity'),
       handToggleCursors: document.getElementById('hand-toggle-cursors'),
@@ -245,6 +251,11 @@ class App {
       valHandSize: document.getElementById('val-hand-size'),
       handSens: document.getElementById('hand-sens'),
       valHandSens: document.getElementById('val-hand-sens'),
+      handToggleMiddleRing: document.getElementById('hand-toggle-middle-ring'),
+      handToggleEdgeRing: document.getElementById('hand-toggle-edge-ring'),
+      handRingOpacity: document.getElementById('hand-ring-opacity'),
+      valHandRingOpacity: document.getElementById('val-hand-ring-opacity'),
+      btnHandReset: document.getElementById('btn-hand-reset'),
       btnBackHand: document.getElementById('btn-back-hand'),
 
       // Settings - Camera
@@ -399,8 +410,10 @@ class App {
       // Global
       cursors: [
         document.getElementById('hand-cursor-0'),
-        document.getElementById('hand-cursor-1')
-      ],
+        document.getElementById('hand-cursor-1'),
+        document.getElementById('hand-cursor-2'),
+        document.getElementById('hand-cursor-3')
+      ].filter(Boolean),
       loadingOverlay: document.getElementById('loading-overlay'),
       loadingText: document.getElementById('loading-text'),
       cameraVideo: document.getElementById('camera-video'),
@@ -508,24 +521,49 @@ class App {
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '1280';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '100';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '16';
-          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
+
+          // Hand Visuals - High
+          if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+          if (this.dom.handOpacity) this.dom.handOpacity.value = 35;
+          if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+          if (this.dom.handSize) this.dom.handSize.value = 90;
+          if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = true;
+          if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+          if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 100;
         } else if (preset === 'medium') {
           btn.classList.add('border-cyan-400', 'bg-cyan-400/15');
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '640';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '50';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '33';
-          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = true;
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = true;
+
+          // Hand Visuals - Medium
+          if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+          if (this.dom.handOpacity) this.dom.handOpacity.value = 20;
+          if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+          if (this.dom.handSize) this.dom.handSize.value = 70;
+          if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = false;
+          if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+          if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 100;
         } else if (preset === 'low') {
           btn.classList.add('border-orange-400', 'bg-orange-400/15');
           if (this.dom.gfxCamRes) this.dom.gfxCamRes.value = '320';
           if (this.dom.gfxCanvasScale) this.dom.gfxCanvasScale.value = '0';
           if (this.dom.gfxDetectFps) this.dom.gfxDetectFps.value = '66';
-          if (this.dom.gfxShowSkeleton) this.dom.gfxShowSkeleton.checked = false;
           if (this.dom.gfxAnimations) this.dom.gfxAnimations.checked = false;
+
+          // Hand Visuals - Low
+          if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+          if (this.dom.handOpacity) this.dom.handOpacity.value = 0;
+          if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+          if (this.dom.handSize) this.dom.handSize.value = 40;
+          if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = false;
+          if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+          if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 50;
         }
         this._updateSettingsLabels();
+        this._applySettingsLive();
       });
     });
 
@@ -600,7 +638,7 @@ class App {
     // Input listeners to update labels live
     const inputsToUpdate = [
       'inputMarginTop', 'inputMarginBottom', 'inputMarginHorizontal',
-      'effSpeed', 'handOpacity', 'handSens', 'handSize',
+      'effSpeed', 'handMaxNum', 'handMinDetectConf', 'handMinTrackConf', 'handOpacity', 'handSens', 'handSize', 'handRingOpacity',
       'camBright', 'camZoom', 'camPanX', 'camPanY', 'camRot',
       'effScoreNeg', 'effScoreNegMin', 'effScoreNegMax',
       'effRateMath', 'mathQCount1', 'mathQCount2', 'mathQCount3',
@@ -661,6 +699,34 @@ class App {
     if (this.dom.effToggleJourney && this.dom.journeySettingsPanel) {
       this.dom.effToggleJourney.addEventListener('change', () => {
         this.dom.journeySettingsPanel.style.display = this.dom.effToggleJourney.checked ? 'flex' : 'none';
+      });
+    }
+
+    if (this.dom.handToggleLines) {
+      this.dom.handToggleLines.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    if (this.dom.handToggleCursors) {
+      this.dom.handToggleCursors.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    if (this.dom.handToggleMiddleRing) {
+      this.dom.handToggleMiddleRing.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    if (this.dom.handToggleEdgeRing) {
+      this.dom.handToggleEdgeRing.addEventListener('change', () => {
+        this._updateSettingsLabels();
+        this._applySettingsLive();
       });
     }
 
@@ -775,6 +841,26 @@ class App {
         this.dom.inputMarginTop.value = 75;
         this.dom.inputMarginBottom.value = 60;
         this.dom.inputMarginHorizontal.value = 90;
+        this._updateSettingsLabels();
+        this._applySettingsLive();
+      });
+    }
+
+    // Hand reset to defaults
+    if (this.dom.btnHandReset) {
+      this.dom.btnHandReset.addEventListener('click', () => {
+        this.sound.playTick();
+        if (this.dom.handMaxNum) this.dom.handMaxNum.value = '2';
+        if (this.dom.handMinDetectConf) this.dom.handMinDetectConf.value = '40';
+        if (this.dom.handMinTrackConf) this.dom.handMinTrackConf.value = '70';
+        if (this.dom.handToggleLines) this.dom.handToggleLines.checked = true;
+        if (this.dom.handOpacity) this.dom.handOpacity.value = 35;
+        if (this.dom.handToggleCursors) this.dom.handToggleCursors.checked = true;
+        if (this.dom.handSize) this.dom.handSize.value = 90;
+        if (this.dom.handSens) this.dom.handSens.value = 100;
+        if (this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = true;
+        if (this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = true;
+        if (this.dom.handRingOpacity) this.dom.handRingOpacity.value = 100;
         this._updateSettingsLabels();
         this._applySettingsLive();
       });
@@ -1064,14 +1150,34 @@ class App {
 
       // Render Cursors using translate3d for GPU acceleration (no reflows)
       const showCursors = this.handTracker.settings?.toggleCursors ?? true;
-      const cursorSize = this.handTracker.settings?.cursorSize ?? 100;
+      const cursorSize = this.handTracker.settings?.cursorSize ?? 90;
+      const toggleMiddle = this.handTracker.settings?.toggleMiddleRing ?? true;
+      const toggleEdge = this.handTracker.settings?.toggleEdgeRing ?? true;
+      const ringOpacity = (this.handTracker.settings?.ringOpacity ?? 100) / 100;
+      const trackerCursors = this.handTracker.cursors;
+
       this.dom.cursors.forEach((c, i) => {
-        if (showCursors && cursors[i]) {
+        const trackerCursor = trackerCursors[i];
+        let cursorData = trackerCursor && trackerCursor.active ? trackerCursor : null;
+        if (!cursorData && !this.camera.isRunning() && i === 0 && this.mockMouseCursor && this.mockMouseCursor.active) {
+          cursorData = this.mockMouseCursor;
+        }
+        const isActive = !!(showCursors && cursorData);
+
+        if (isActive) {
           c.classList.add('active');
           c.style.display = 'block'; // force visible
           c.style.width = `${cursorSize}px`;
           c.style.height = `${cursorSize}px`;
-          c.style.transform = `translate3d(${cursors[i].x}px, ${cursors[i].y}px, 0) translate(-50%, -50%)`;
+          c.style.transform = `translate3d(${cursorData.x}px, ${cursorData.y}px, 0) translate(-50%, -50%)`;
+
+          c.style.background = toggleMiddle
+            ? (i === 0 ? 'radial-gradient(circle, rgba(168,85,247,0.8) 0%, rgba(168,85,247,0) 70%)' : 'radial-gradient(circle, rgba(6,182,212,0.8) 0%, rgba(6,182,212,0) 70%)')
+            : 'none';
+          c.style.border = toggleEdge
+            ? (i === 0 ? '2px solid rgba(200,150,255,0.8)' : '2px solid rgba(100,220,240,0.8)')
+            : 'none';
+          c.style.opacity = ringOpacity;
         } else {
           c.classList.remove('active');
           c.style.display = 'none'; // force hide
@@ -1226,11 +1332,21 @@ class App {
 
       // Render Cursors using translate3d for GPU acceleration (no reflows)
       const showCursors = this.handTracker.settings?.toggleCursors ?? true;
-      const cursorSize = this.handTracker.settings?.cursorSize ?? 100;
+      const cursorSize = this.handTracker.settings?.cursorSize ?? 90;
+      const toggleMiddle = this.handTracker.settings?.toggleMiddleRing ?? true;
+      const toggleEdge = this.handTracker.settings?.toggleEdgeRing ?? true;
+      const ringOpacity = (this.handTracker.settings?.ringOpacity ?? 100) / 100;
+      const trackerCursors = this.handTracker.cursors;
+
       this.dom.cursors.forEach((c, i) => {
+        const trackerCursor = trackerCursors[i];
+        let cursorData = trackerCursor && trackerCursor.active ? trackerCursor : null;
+        if (!cursorData && !this.camera.isRunning() && i === 0 && this.mockMouseCursor && this.mockMouseCursor.active) {
+          cursorData = this.mockMouseCursor;
+        }
+        const isActive = !!(showCursors && cursorData);
         const last = this.lastCursorStates[i] || (this.lastCursorStates[i] = { active: false, width: 0, height: 0 });
-        const isActive = !!(showCursors && cursors[i]);
-        
+
         if (isActive) {
           if (!last.active) {
             c.classList.add('active');
@@ -1243,7 +1359,15 @@ class App {
             last.width = cursorSize;
             last.height = cursorSize;
           }
-          c.style.transform = `translate3d(${cursors[i].x}px, ${cursors[i].y}px, 0) translate(-50%, -50%)`;
+          c.style.transform = `translate3d(${cursorData.x}px, ${cursorData.y}px, 0) translate(-50%, -50%)`;
+
+          c.style.background = toggleMiddle
+            ? (i === 0 ? 'radial-gradient(circle, rgba(168,85,247,0.8) 0%, rgba(168,85,247,0) 70%)' : 'radial-gradient(circle, rgba(6,182,212,0.8) 0%, rgba(6,182,212,0) 70%)')
+            : 'none';
+          c.style.border = toggleEdge
+            ? (i === 0 ? '2px solid rgba(200,150,255,0.8)' : '2px solid rgba(100,220,240,0.8)')
+            : 'none';
+          c.style.opacity = ringOpacity;
         } else {
           if (last.active) {
             c.classList.remove('active');
@@ -1333,7 +1457,7 @@ class App {
       }
 
       // ====== COMBO EFFECTS ======
-      if (!this.isTestMode && this.game.settings?.graphics?.animations !== false) {
+      if (!this.isTestMode) {
         this._updateComboEffects();
       }
 
@@ -1583,7 +1707,6 @@ class App {
 
   // ====== STATUS BORDER ======
   _showStatusBorder(type, durationMs) {
-    if (this.game.settings?.graphics?.animations === false) return;
     // Clear any existing
     if (this.statusBorderTimeout) {
       clearTimeout(this.statusBorderTimeout);
@@ -2455,7 +2578,7 @@ class App {
             }
           }
           if(this.dom.mini67Hits) this.dom.mini67Hits.value = s.effect.mini67Hits ?? 1;
-          if(this.dom.mini67Height) this.dom.mini67Height.value = s.effect.mini67Height ?? 0.02;
+          if(this.dom.mini67Height) this.dom.mini67Height.value = s.effect.mini67Height ?? 0.001;
           if(this.dom.effRateMath) this.dom.effRateMath.value = s.effect.rateMath ?? 20;
           if(this.dom.effToggleMath) {
             this.dom.effToggleMath.checked = s.effect.toggleMath ?? true;
@@ -2513,11 +2636,17 @@ class App {
 
         // Hand Settings
         if(s.hand) {
+          if(this.dom.handMaxNum) this.dom.handMaxNum.value = s.hand.maxNumHands ?? 2;
+          if(this.dom.handMinDetectConf) this.dom.handMinDetectConf.value = s.hand.minDetectionConfidence ?? 40;
+          if(this.dom.handMinTrackConf) this.dom.handMinTrackConf.value = s.hand.minTrackingConfidence ?? 70;
           if(this.dom.handToggleLines) this.dom.handToggleLines.checked = s.hand.toggleLines ?? true;
-          if(this.dom.handOpacity) this.dom.handOpacity.value = s.hand.opacity ?? 80;
+          if(this.dom.handOpacity) this.dom.handOpacity.value = s.hand.opacity ?? 35;
           if(this.dom.handToggleCursors) this.dom.handToggleCursors.checked = s.hand.toggleCursors ?? true;
-          if(this.dom.handSize) this.dom.handSize.value = s.hand.cursorSize ?? 100;
-          if(this.dom.handSens) this.dom.handSens.value = s.hand.sens ?? 75;
+          if(this.dom.handSize) this.dom.handSize.value = s.hand.cursorSize ?? 90;
+          if(this.dom.handSens) this.dom.handSens.value = s.hand.sens ?? 100;
+          if(this.dom.handToggleMiddleRing) this.dom.handToggleMiddleRing.checked = s.hand.toggleMiddleRing ?? true;
+          if(this.dom.handToggleEdgeRing) this.dom.handToggleEdgeRing.checked = s.hand.toggleEdgeRing ?? true;
+          if(this.dom.handRingOpacity) this.dom.handRingOpacity.value = s.hand.ringOpacity ?? 100;
         }
 
         // Camera Settings
@@ -2597,11 +2726,17 @@ class App {
         speed: parseFloat(this.dom.effSpeed?.value || 1)
       },
       hand: {
+        maxNumHands: parseInt(this.dom.handMaxNum?.value || 2),
+        minDetectionConfidence: parseInt(this.dom.handMinDetectConf?.value || 40),
+        minTrackingConfidence: parseInt(this.dom.handMinTrackConf?.value || 70),
         toggleLines: this.dom.handToggleLines?.checked ?? true,
-        opacity: parseInt(this.dom.handOpacity?.value || 80),
+        opacity: parseInt(this.dom.handOpacity?.value || 35),
         toggleCursors: this.dom.handToggleCursors?.checked ?? true,
-        cursorSize: parseInt(this.dom.handSize?.value || 100),
-        sens: parseInt(this.dom.handSens?.value || 75)
+        cursorSize: parseInt(this.dom.handSize?.value || 90),
+        sens: parseInt(this.dom.handSens?.value || 100),
+        toggleMiddleRing: this.dom.handToggleMiddleRing?.checked ?? true,
+        toggleEdgeRing: this.dom.handToggleEdgeRing?.checked ?? true,
+        ringOpacity: parseInt(this.dom.handRingOpacity?.value || 100)
       },
       camera: {
         deviceId: this.dom.cameraSelect?.value || '',
@@ -2669,11 +2804,17 @@ class App {
         speed: parseFloat(this.dom.effSpeed?.value || 1)
       },
       hand: {
+        maxNumHands: parseInt(this.dom.handMaxNum?.value || 2),
+        minDetectionConfidence: parseInt(this.dom.handMinDetectConf?.value || 40),
+        minTrackingConfidence: parseInt(this.dom.handMinTrackConf?.value || 70),
         toggleLines: this.dom.handToggleLines?.checked ?? true,
-        opacity: parseInt(this.dom.handOpacity?.value || 80),
+        opacity: parseInt(this.dom.handOpacity?.value || 35),
         toggleCursors: this.dom.handToggleCursors?.checked ?? true,
-        cursorSize: parseInt(this.dom.handSize?.value || 100),
-        sens: parseInt(this.dom.handSens?.value || 75)
+        cursorSize: parseInt(this.dom.handSize?.value || 90),
+        sens: parseInt(this.dom.handSens?.value || 100),
+        toggleMiddleRing: this.dom.handToggleMiddleRing?.checked ?? true,
+        toggleEdgeRing: this.dom.handToggleEdgeRing?.checked ?? true,
+        ringOpacity: parseInt(this.dom.handRingOpacity?.value || 100)
       },
       camera: {
         deviceId: this.dom.cameraSelect?.value || '',
@@ -2712,6 +2853,7 @@ class App {
       this.handTracker.cursorSmoothing = s.hand.sens / 100;
       this.handTracker.detectionInterval = s.graphics?.detectFps || 33;
       this.handTracker.showSkeleton = s.graphics?.showSkeleton ?? true;
+      this.handTracker.updateOptions(s.hand);
     }
     // Inject to Camera
     if(this.camera) {
@@ -4160,9 +4302,13 @@ class App {
 
     if (this.dom.valEffSpeed) this.dom.valEffSpeed.textContent = parseFloat(this.dom.effSpeed.value).toFixed(1) + 'x';
     
+    if (this.dom.valHandMaxNum && this.dom.handMaxNum) this.dom.valHandMaxNum.textContent = this.dom.handMaxNum.value + ' มือ';
+    if (this.dom.valHandMinDetectConf && this.dom.handMinDetectConf) this.dom.valHandMinDetectConf.textContent = this.dom.handMinDetectConf.value + '%';
+    if (this.dom.valHandMinTrackConf && this.dom.handMinTrackConf) this.dom.valHandMinTrackConf.textContent = this.dom.handMinTrackConf.value + '%';
     if (this.dom.valHandOpacity) this.dom.valHandOpacity.textContent = this.dom.handOpacity.value + '%';
     if (this.dom.valHandSize) this.dom.valHandSize.textContent = this.dom.handSize.value + 'px';
     if (this.dom.valHandSens) this.dom.valHandSens.textContent = this.dom.handSens.value + '%';
+    if (this.dom.valHandRingOpacity && this.dom.handRingOpacity) this.dom.valHandRingOpacity.textContent = this.dom.handRingOpacity.value + '%';
     
     if (this.dom.valCamBright) this.dom.valCamBright.textContent = this.dom.camBright.value + '%';
     if (this.dom.valCamZoom) this.dom.valCamZoom.textContent = parseFloat(this.dom.camZoom.value).toFixed(2) + 'x';

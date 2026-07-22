@@ -182,6 +182,16 @@ img {
   border: 2px solid rgba(100,220,240,0.8);
   box-shadow: 0 0 18px var(--secondary-glow);
 }
+.hand-cursor-dot.cursor-2 {
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.8) 0%, rgba(236, 72, 153, 0) 70%);
+  border: 2px solid rgba(244, 114, 182, 0.8);
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.5);
+}
+.hand-cursor-dot.cursor-3 {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.8) 0%, rgba(34, 197, 94, 0) 70%);
+  border: 2px solid rgba(74, 222, 128, 0.8);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+}
 .hand-cursor-dot.touching {
   width: 120px; height: 120px;
   filter: brightness(1.5);
@@ -1055,4 +1065,315 @@ body.no-animations * {
 @media (min-width: 1024px) {
   .circle-body { width: 100px; height: 100px; }
   .circle-body.positive-body { font-size: 34px; }
+}
+
+/* ============================================
+   NO ANIMATIONS / SOLID FLAT GRAPHICS MODE
+   ============================================ */
+
+body.no-animations,
+body.no-animations * {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.no-animations {
+  background: #0a0015 !important;
+}
+
+body.no-animations .mesh-bg {
+  display: none !important;
+}
+
+/* Strip all shadows, glows, and blur filters globally */
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+/* Liquid Glass -> Solid Flat Dark Boxes (No Blur, Solid Color) */
+body.no-animations .glass {
+  background: #181124 !important;
+  border: 2px solid #3b2a52 !important;
+}
+
+body.no-animations .glass-input {
+  background: #251b36 !important;
+  border: 2px solid #4d386b !important;
+  color: #ffffff !important;
+}
+
+/* Remove Gradients from Main Title & Text */
+body.no-animations h1,
+body.no-animations h2,
+body.no-animations .text-transparent {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: #c084fc !important;
+  color: #c084fc !important;
+}
+
+/* Buttons -> Flat Solid Colors & Hard Edges */
+body.no-animations .btn-primary {
+  background: #a855f7 !important;
+  border: 2px solid #c084fc !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .btn-secondary {
+  background: #271a3c !important;
+  border: 2px solid #4a3468 !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .time-btn {
+  background: #271a3c !important;
+  border: 1px solid #4a3468 !important;
+}
+
+body.no-animations .time-btn.active {
+  background: #a855f7 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* OSU Circles -> Flat Solid Colors & Hard Edges */
+body.no-animations .circle-body.positive-body {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .circle-body.negative-body {
+  background: #ef4444 !important;
+  border: 3px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .circle-body.special-body {
+  background: #eab308 !important;
+  border: 3px solid #ca8a04 !important;
+  color: #000000 !important;
+}
+
+/* Special Circles Solid Colors in No-Animations mode */
+body.no-animations .circle-body.ice-body {
+  background: #06b6d4 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.ice-ring {
+  border-color: #06b6d4 !important;
+}
+
+body.no-animations .circle-body.clock-body {
+  background: #22c55e !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.clock-ring {
+  border-color: #22c55e !important;
+}
+
+body.no-animations .circle-body.math-body {
+  background: #3b82f6 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.math-ring {
+  border-color: #3b82f6 !important;
+}
+
+body.no-animations .circle-body.copy-body {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.copy-ring {
+  border-color: #a855f7 !important;
+}
+
+body.no-animations .circle-body.flow-body {
+  background: #10b981 !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.flow-ring {
+  border-color: #10b981 !important;
+}
+
+body.no-animations .circle-body.journey-body {
+  background: #2563eb !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.journey-ring {
+  border-color: #2563eb !important;
+}
+
+body.no-animations .circle-body.mini-body {
+  background: #f59e0b !important;
+  border: 3px solid #ffffff !important;
+}
+body.no-animations .approach-ring.mini-ring {
+  border-color: #f59e0b !important;
+}
+
+body.no-animations .approach-ring {
+  border-width: 3px !important;
+  opacity: 1 !important;
+}
+
+body.no-animations .approach-ring.positive-ring {
+  border-color: #a855f7 !important;
+}
+
+body.no-animations .approach-ring.negative-ring {
+  border-color: #ef4444 !important;
+}
+
+body.no-animations .approach-ring.special-ring {
+  border-color: #eab308 !important;
+}
+
+/* Hand Cursors -> Flat Solid Colors & Hard Borders */
+body.no-animations .hand-cursor-dot {
+  opacity: 1;
+}
+
+body.no-animations .hand-cursor-dot.cursor-0 {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .hand-cursor-dot.cursor-1 {
+  background: #06b6d4 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .hand-cursor-dot.cursor-2 {
+  background: #ec4899 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .hand-cursor-dot.cursor-3 {
+  background: #22c55e !important;
+  border: 3px solid #ffffff !important;
+}
+
+/* Screen Overlay Effects -> Solid Hard Edge Borders (No Glow, No Blur, Hard Edge) */
+body.no-animations .status-border-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .status-border-overlay.active.ice {
+  border: 12px solid #06b6d4 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .status-border-overlay.active.green {
+  border: 12px solid #22c55e !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .combo-gold-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .combo-gold-overlay.active {
+  border: 12px solid #eab308 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .combo-rainbow-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .combo-rainbow-overlay.active {
+  border: 12px solid #a855f7 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.no-animations .timer-warning-overlay {
+  inset: 0 !important;
+  position: fixed !important;
+  z-index: 99 !important;
+  pointer-events: none !important;
+}
+
+body.no-animations .timer-warning-overlay.active .warning-vignette {
+  border: 12px solid #ef4444 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  inset: 0 !important;
+  position: absolute !important;
+}
+
+/* Badges & HUDs -> Flat Solid */
+body.no-animations .combo-badge.active {
+  background: #eab308 !important;
+  border: 3px solid #ffffff !important;
+  color: #000000 !important;
+}
+
+body.no-animations .combo-badge.rainbow {
+  background: #a855f7 !important;
+  border: 3px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+body.no-animations .frozen-badge.show {
+  background: #06b6d4 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* Minigames -> Solid Flat Colors */
+body.no-animations .minigame-overlay,
+body.no-animations .fc-modal,
+body.no-animations .journey-container {
+  background: #130c21 !important;
+  border: 3px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+body.no-animations .journey-block {
+  background: #2563eb !important;
+  border: 2px solid #ffffff !important;
+}
+
+body.no-animations .journey-slot {
+  background: #1e293b !important;
+  border: 2px solid #475569 !important;
+}
+
+body.no-animations .journey-slot.filled {
+  background: #0f172a !important;
+  border: 2px solid #3b82f6 !important;
+}
+
+body.no-animations .journey-start-btn {
+  background: #16a34a !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.no-animations .flow-block-item {
+  background: #16a34a !important;
+  border: 2px solid #ffffff !important;
+}
+
+body.no-animations .flow-slot-item {
+  background: #1e293b !important;
+  border: 2px solid #475569 !important;
 }

@@ -176,13 +176,6 @@
           </select>
         </div>
         <div class="flex items-center justify-between">
-          <div class="text-sm font-bold text-white/80">แสดงเส้นโครงกระดูก (Skeleton)</div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="gfx-show-skeleton" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="flex items-center justify-between">
           <div class="text-sm font-bold text-white/80">อนิเมชั่น (Animations)</div>
           <label class="toggle-switch">
             <input type="checkbox" id="gfx-animations" checked>
@@ -191,9 +184,63 @@
         </div>
       </div>
 
-      <button id="btn-browser-guide" class="btn-primary w-full mb-3 flex flex-col items-center justify-center gap-1" style="background: linear-gradient(135deg, #ef4444, #f97316); border-color: #ef4444; height: auto; padding: 12px 16px;">
-        <span class="text-base font-bold whitespace-normal leading-tight">คุณเล่นแล้วกระตุกอยู่หรือไม่?</span>
-        <span class="text-xs font-normal opacity-80 whitespace-normal leading-tight">Lagging?</span>
+      <!-- Hand Visual Settings -->
+      <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
+        <h3 class="text-xs font-bold text-green-400 mb-1">การแสดงผลมือ (Hand Visuals)</h3>
+        <div class="flex items-center justify-between">
+          <div class="text-sm font-bold text-white/80">แสดงเส้นโครงกระดูก (Skeleton)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-lines" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความโปร่งใสเส้น (Opacity)</span>
+            <span id="val-hand-opacity" class="text-white/50">35%</span>
+          </label>
+          <input type="range" id="hand-opacity" min="0" max="100" value="35" class="w-full accent-purple-500">
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <div class="text-sm font-bold text-white/80">แสดงวงกลมที่นิ้ว (Cursor)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-cursors" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ขนาดวงกลมที่นิ้ว (Cursor Size)</span>
+            <span id="val-hand-size" class="text-white/50">90px</span>
+          </label>
+          <input type="range" id="hand-size" min="40" max="200" value="90" class="w-full accent-green-500">
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <div class="text-sm font-bold text-white/80">วงกลาง (วงเรืองแสงกลางมือ)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-middle-ring" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <div class="text-sm font-bold text-white/80">วงขอบ (วงขอบกลางมือ)</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hand-toggle-edge-ring" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความโปร่งใสของวงบนมือ</span>
+            <span id="val-hand-ring-opacity" class="text-white/50">100%</span>
+          </label>
+          <input type="range" id="hand-ring-opacity" min="0" max="100" value="100" class="w-full accent-pink-500">
+        </div>
+      </div>
+
+      <button id="btn-browser-guide" class="btn-primary w-full mb-4 flex flex-col items-center justify-center gap-1.5 shadow-lg" style="background: linear-gradient(135deg, #ef4444, #f97316); border: 2px solid #f87171; min-height: 72px; padding: 18px 20px;">
+        <span class="text-lg font-black whitespace-normal leading-snug text-white tracking-wide">คุณเล่นแล้วกระตุกอยู่หรือไม่?</span>
+        <span class="text-sm font-semibold opacity-90 whitespace-normal leading-tight text-white/90">Lagging? (คลิกเพื่อดูวิธีแก้ไข)</span>
       </button>
 
       <button id="btn-back-graphics" class="btn-secondary w-full">บันทึก & กลับ</button>
@@ -524,50 +571,58 @@
     <div class="relative z-10 flex flex-col items-center justify-start min-h-screen pt-10 px-6 w-full max-w-sm mx-auto">
       <div class="w-full mb-4 text-center">
         <h2 class="text-2xl font-black mb-1 text-white/90">ตั้งค่าตัวตรวจจับมือ</h2>
-        <p class="text-white/50 text-xs">ปรับแต่งการแสดงผลเส้นและความไว</p>
+        <p class="text-white/50 text-xs">ปรับแต่งความไวและการตอบสนองของมือ</p>
       </div>
 
       <div class="glass p-4 w-full mb-4 flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-          <div class="text-sm font-bold text-white/80">แสดงเส้นโครงกระดูก (Skeleton)</div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="hand-toggle-lines" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
+        <!-- 1. Max Num Hands -->
         <div>
           <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
-            <span>ความโปร่งใสเส้น (Opacity)</span>
-            <span id="val-hand-opacity" class="text-white/50">80%</span>
+            <span>จำนวนมือสูงสุด (Max Hands)</span>
+            <span id="val-hand-max-num" class="text-white/50">2 มือ</span>
           </label>
-          <input type="range" id="hand-opacity" min="0" max="100" value="80" class="w-full accent-purple-500">
+          <select id="hand-max-num" class="glass-input w-full text-sm py-2 text-black font-bold bg-white/90">
+            <option value="1">1 มือ</option>
+            <option value="2" selected>2 มือ</option>
+            <option value="4">4 มือ</option>
+          </select>
         </div>
-        <div class="flex items-center justify-between mt-2">
-          <div class="text-sm font-bold text-white/80">แสดงวงกลมที่นิ้ว (Cursor)</div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="hand-toggle-cursors" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="mt-2">
+
+        <!-- 2. Min Detection Confidence -->
+        <div>
           <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
-            <span>ขนาดวงกลมที่นิ้ว (Cursor Size)</span>
-            <span id="val-hand-size" class="text-white/50">100px</span>
+            <span>ความเข้มงวดในการตรวจจับ (Detection Confidence)</span>
+            <span id="val-hand-min-detect-conf" class="text-white/50">50%</span>
           </label>
-          <input type="range" id="hand-size" min="40" max="200" value="100" class="w-full accent-green-500">
+          <input type="range" id="hand-min-detect-conf" min="0" max="100" value="40" class="w-full accent-green-500">
+          <p class="text-[10px] text-white/40 mt-1 leading-tight">ค่าความมั่นใจที่ AI ยอมรับว่าคือมือคนจริงๆ ไม่ใช่อย่างอื่น</p>
+        </div>
+
+        <!-- 3. Min Tracking Confidence -->
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความเหนียวในการเกาะติด (Tracking Confidence)</span>
+            <span id="val-hand-min-track-conf" class="text-white/50">50%</span>
+          </label>
+          <input type="range" id="hand-min-track-conf" min="0" max="100" value="70" class="w-full accent-purple-500">
+          <p class="text-[10px] text-white/40 mt-1 leading-tight">ความเหนียวในการติดตามตำแหน่งมือเดิม ประมวลผลได้เร็วขึ้น</p>
+        </div>
+
+        <!-- 4. Sensitivity -->
+        <div>
+          <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
+            <span>ความไว/ความสมูท (Sensitivity)</span>
+            <span id="val-hand-sens" class="text-white/50">100%</span>
+          </label>
+          <input type="range" id="hand-sens" min="10" max="100" value="100" class="w-full accent-cyan-500">
+          <p class="text-[10px] text-white/40 mt-1 leading-tight">ค่าน้อย = สมูทมากแต่หน่วง<br>ค่ามาก = ตามมือไวแต่อาจจะสั่น</p>
         </div>
       </div>
 
-      <div class="glass p-4 w-full mb-4">
-        <label class="text-white/70 text-[10px] font-bold mb-1 flex justify-between">
-          <span>ความไว/ความสมูท (Sensitivity)</span>
-          <span id="val-hand-sens" class="text-white/50">75%</span>
-        </label>
-        <input type="range" id="hand-sens" min="10" max="100" value="75" class="w-full accent-cyan-500">
-        <p class="text-[10px] text-white/40 mt-1 leading-tight">ค่าน้อย = สมูทมากแต่หน่วง<br>ค่ามาก = ตามมือไวแต่อาจจะสั่น</p>
+      <div class="flex gap-2 w-full">
+        <button id="btn-hand-reset" class="btn-secondary flex-1" style="background: rgba(255,255,255,0.1);">รีเซ็ตคืนค่า</button>
+        <button id="btn-back-hand" class="btn-secondary flex-1">บันทึก & กลับ</button>
       </div>
-
-      <button id="btn-back-hand" class="btn-secondary w-full">บันทึก & กลับ</button>
     </div>
   </div>
 
@@ -1254,9 +1309,11 @@
     </div>
   </div>
 
-  <!-- Dual Hand Cursors -->
+  <!-- Multi Hand Cursors -->
   <div id="hand-cursor-0" class="hand-cursor-dot cursor-0"></div>
   <div id="hand-cursor-1" class="hand-cursor-dot cursor-1"></div>
+  <div id="hand-cursor-2" class="hand-cursor-dot cursor-2"></div>
+  <div id="hand-cursor-3" class="hand-cursor-dot cursor-3"></div>
 
   <!-- Loading Overlay -->
   <div id="loading-overlay" class="fixed inset-0 z-[9999] bg-[#0a0015]/95 flex flex-col items-center justify-center gap-4" style="display: none;">
